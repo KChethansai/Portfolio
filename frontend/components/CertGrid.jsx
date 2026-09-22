@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Grid } from './shell/vectors'
 import { SectionHeading } from './fx/SectionTitle'
 import { useStaggerReveal } from './fx/reveal'
+import SectionAccent from './effects/field/SectionAccent'
 import { badges } from '@/lib/data'
 
 function initials(label) {
@@ -20,7 +21,10 @@ export default function CertGrid() {
   useStaggerReveal(sectionRef, '.badge-tile')
 
   return (
-    <section ref={sectionRef} id="badges" className="w-full bg-black" onClick={() => setActiveId(null)}>
+    <section ref={sectionRef} id="badges" className="relative w-full overflow-hidden bg-transparent" onClick={() => setActiveId(null)}>
+      <div aria-hidden className="pointer-events-none absolute -right-24 top-8 h-80 w-80">
+        <SectionAccent seed={5.4} />
+      </div>
       <div className="mx-auto max-w-[1400px] px-5 py-24 md:px-10 md:py-32">
         <SectionHeading accent="Proof" title="Badges" />
         <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 md:mt-16 xl:grid-cols-3">

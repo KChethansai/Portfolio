@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { SectionHeading } from './fx/SectionTitle'
 import { useStaggerReveal } from './fx/reveal'
+import SectionAccent from './effects/field/SectionAccent'
 import { experience } from '@/lib/data'
 import { useReducedMotion } from '@/lib/performance'
 
@@ -40,7 +41,10 @@ export default function ExperienceSection() {
   }, [reduced])
 
   return (
-    <section id="experience" className="relative w-full overflow-hidden bg-black text-white">
+    <section id="experience" className="relative w-full overflow-hidden bg-transparent text-white">
+      <div aria-hidden className="pointer-events-none absolute -right-24 top-8 h-80 w-80">
+        <SectionAccent seed={2.3} />
+      </div>
       <div className="mx-auto max-w-[1400px] px-5 md:px-10 pt-24 md:pt-32 pb-16 md:pb-24">
         <SectionHeading
           accent="Work"

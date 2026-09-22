@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { SectionHeading } from './fx/SectionTitle'
 import { useHighlightWipe, useStaggerReveal } from './fx/reveal'
+import SectionAccent from './effects/field/SectionAccent'
 import { projects } from '@/lib/data'
 
 export default function ProjectsTable() {
@@ -9,7 +10,10 @@ export default function ProjectsTable() {
   useStaggerReveal(sectionRef, '.project-row, .project-card')
 
   return (
-    <section ref={sectionRef} id="projects" className="relative w-full bg-black text-white">
+    <section ref={sectionRef} id="projects" className="relative w-full overflow-hidden bg-transparent text-white">
+      <div aria-hidden className="pointer-events-none absolute -left-24 bottom-8 h-80 w-80">
+        <SectionAccent seed={3.1} />
+      </div>
       <div className="mx-auto max-w-[1400px] px-5 py-24 md:px-10 md:py-32">
         <SectionHeading
           accent="Selected"
