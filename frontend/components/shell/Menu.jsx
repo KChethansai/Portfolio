@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import clsx from 'clsx'
-import { gsap, useGSAP } from '@/lib/gsap'
+import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 import { profile } from '@/lib/data'
 import { useReducedMotion } from '@/lib/performance'
 import { Hatch } from './vectors'
@@ -94,6 +94,8 @@ export default function Menu({ open, onClose }) {
     e.preventDefault()
     document.querySelector(href)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
     onClose?.()
+    // Jump/scroll can land before batch starts are fully measured — re-sync.
+    requestAnimationFrame(() => ScrollTrigger.refresh())
   }
 
   return (

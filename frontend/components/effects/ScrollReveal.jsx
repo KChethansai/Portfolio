@@ -1,7 +1,7 @@
 // Single-use scroll entrance. Opacity + small Y only — never scale, never
 // lime-wipe body copy. Fires once per element.
 import { useRef } from 'react'
-import { gsap, useGSAP } from '@/lib/gsap'
+import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
 import { useReducedMotion } from '@/lib/performance'
 
 export default function ScrollReveal({
@@ -28,6 +28,7 @@ export default function ScrollReveal({
         scrollTrigger: { trigger: ref.current, start: 'top 88%', once: true },
       },
     )
+    requestAnimationFrame(() => ScrollTrigger.refresh())
   }, [reduced])
 
   return (

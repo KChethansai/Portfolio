@@ -24,6 +24,7 @@ export function useRiseLines(rootRef, selector = '.rise-line > span') {
         scrollTrigger: { trigger: root, start: 'top 88%', once: true },
       },
     )
+    requestAnimationFrame(() => ScrollTrigger.refresh())
   }, [])
 }
 
@@ -51,6 +52,9 @@ export function useStaggerReveal(rootRef, selector, { start = 'top 90%', y = 28 
           overwrite: true,
         }),
     })
+    // Lazy sections mount after layout settles; refresh so batch starts
+    // match final positions (hash jump / font load / image shift).
+    requestAnimationFrame(() => ScrollTrigger.refresh())
     return () => batch.forEach((st) => st.kill())
   }, [])
 }

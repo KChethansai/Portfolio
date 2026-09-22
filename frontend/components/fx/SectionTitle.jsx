@@ -11,7 +11,9 @@ export function SectionHeading({ accent, title, titleClass, highlightClass }) {
     <div ref={rootRef} className="relative">
       <p className="relative w-fit overflow-hidden font-bungee text-sm uppercase tracking-[0.2em] text-default md:text-base">
         <span className="block">{accent}</span>
-        <span className={`${highlightClass ?? ''} pointer-events-none absolute inset-0 block bg-default`} aria-hidden />
+        {highlightClass ? (
+          <span className={`${highlightClass} pointer-events-none absolute inset-0 block bg-default`} aria-hidden />
+        ) : null}
       </p>
       <h2
         className={`${titleClass ?? ''} mt-3 font-sans text-[clamp(2.75rem,8vw,7.5rem)] font-bold uppercase leading-[0.95] tracking-tighter text-white`}
