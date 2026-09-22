@@ -71,3 +71,15 @@ button {
 .wrap-x {
   overflow-x: clip;
 }
+
+/* Field-system canvases fade in on chunk load so the 3D layer never pops
+   against already-painted content. Static fallback has no canvas to fade. */
+@keyframes field-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.field-canvas canvas {
+  animation: field-in 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}

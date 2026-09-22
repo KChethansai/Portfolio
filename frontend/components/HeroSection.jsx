@@ -1,9 +1,13 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { motion, useSpring, useTransform } from 'motion/react'
 import { profile } from '@/lib/data'
 import { useDeviceCapability, useReducedMotion } from '@/lib/performance'
 import { attachPointer, pointerX, pointerY } from '@/lib/pointer'
 import MagneticButton from './effects/MagneticButton'
+
+// Lazy so the ~900KB three/R3F/drei chunk never blocks hero text paint —
+// the field fades in under the content when ready.
+const HeroField = lazy(() => import('./effects/field/HeroField'))
 
 const HEAD_R = 112
 const BODY1_R = 84
@@ -50,28 +54,17 @@ export default function HeroSection({ active = true }) {
   const nameSize = 'text-[clamp(3rem,11vw,9rem)] uppercase leading-[0.9]'
 
   return (
-    <section ref={sectionRef} className="relative flex min-h-dvh flex-col overflow-hidden bg-black">
+    <section ref={sectionRef} className="relative flex min-h-dvh flex-col overflow-hidden bg-transparent">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div
           className="absolute inset-0"
           style={{ background: 'radial-gradient(60% 40% at 50% 0%, rgba(210,255,0,0.06), transparent 70%)' }}
         />
-        {/* Static studio backdrop (ex-Scene3D fallback, promoted to sole treatment). */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 60% 45% at 78% 18%, rgba(210, 255, 0, 0.08), transparent 70%)',
-          }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 55% 45% at 50% 50%, rgba(255, 255, 255, 0.06), transparent 70%)',
-          }}
-        />
-        {/* Text-shade: guarantees name/meta contrast. */}
+        {/* Signature placement: custom-GLSL phosphor field, cursor + scroll reactive. */}
+        <Suspense fallback={null}>
+          <HeroField />
+        </Suspense>
+        {/* Text-shade: guarantees name/meta contrast over the live field. */}
         <div
           className="absolute inset-0"
           style={{ background: 'radial-gradient(48% 42% at 50% 46%, rgba(0,0,0,0.55), transparent 70%)' }}
