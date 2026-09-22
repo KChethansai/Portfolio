@@ -11,7 +11,7 @@ import { attachScroll, scrollProgress } from '@/lib/field-state'
 import { useDeviceCapability, useReducedMotion } from '@/lib/performance'
 
 export function FieldQuad({ seed = 0, intensity = 1 }) {
-  const { size } = useThreeSafe()
+  const size = useThreeSafe()
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -46,9 +46,11 @@ export function FieldQuad({ seed = 0, intensity = 1 }) {
 }
 
 // useThree outside Canvas throws — FieldQuad is always under Canvas, so a
-// direct import is safe; this alias just documents the invariant.
+// direct import is safe. Selector returns the stable store object (never a
+// fresh wrapper) so zustand snapshot caching holds and canvases don't
+// re-render-loop.
 function useThreeSafe() {
-  return useThree((s) => ({ size: s.size }))
+  return useThree((s) => s.size)
 }
 
 export function StaticField({ className = '' }) {

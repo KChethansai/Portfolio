@@ -14,15 +14,23 @@ export function useReducedMotion() {
 }
 
 // Device performance tier: 'low' | 'mid' | 'high'. Computed once.
+// Unknown hardware is NOT low-end: navigator.deviceMemory is Chromium-only
+// (undefined on Firefox/Safari) and missing signals abstain — only positive
+// evidence of weak hardware grades 'low'. (Bug history: `?? 4` + `<= 4`
+// forced every non-Chromium browser to 'low', silently killing all 3D.)
 let cachedTier = null
 function computeTier() {
   if (cachedTier) return cachedTier
   const narrow = window.matchMedia('(max-width: 768px)').matches
-  const cores = navigator.hardwareConcurrency ?? 4
-  const mem = navigator.deviceMemory ?? 4
-  if (narrow || cores <= 4 || mem <= 4) cachedTier = 'low'
-  else if (cores <= 8) cachedTier = 'mid'
-  else cachedTier = 'high'
+  if (narrow) {
+    cachedTier = 'low'
+  } else {
+    const cores = navigator.hardwareConcurrency
+    const mem = navigator.deviceMemory
+    if ((cores != null && cores <= 4) || (mem != null && mem <= 4)) cachedTier = 'low'
+    else if (cores != null && cores > 8) cachedTier = 'high'
+    else cachedTier = 'mid'
+  }
   return cachedTier
 }
 
