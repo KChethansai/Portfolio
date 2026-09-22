@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Grid } from './shell/vectors'
 import { SectionHeading } from './fx/SectionTitle'
+import { useStaggerReveal } from './fx/reveal'
 import { badges } from '@/lib/data'
 
 function initials(label) {
@@ -15,9 +16,11 @@ function initials(label) {
 
 export default function CertGrid() {
   const [activeId, setActiveId] = useState(null)
+  const sectionRef = useRef(null)
+  useStaggerReveal(sectionRef, '.badge-tile')
 
   return (
-    <section id="badges" className="w-full bg-black" onClick={() => setActiveId(null)}>
+    <section ref={sectionRef} id="badges" className="w-full bg-black" onClick={() => setActiveId(null)}>
       <div className="mx-auto max-w-[1400px] px-5 py-24 md:px-10 md:py-32">
         <SectionHeading accent="Proof" title="Badges" />
         <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 md:mt-16 xl:grid-cols-3">
@@ -43,7 +46,7 @@ export default function CertGrid() {
                       setActiveId(null)
                     }
                   }}
-                className="group relative cursor-pointer overflow-hidden rounded-lg border border-white/12 bg-white/[0.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-default"
+                className="badge-tile group relative cursor-pointer overflow-hidden rounded-lg border border-white/12 bg-white/[0.02] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-default"
                 >
                   <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden">
                     <div className="absolute inset-0" aria-hidden>
@@ -56,8 +59,26 @@ export default function CertGrid() {
                         <span aria-hidden="true" className="font-bungee text-2xl text-default">{initials(badge.label)}</span>
                       </div>
                     )}
+                    {badge.certificate ? (
+                      <>
+                        <img
+                          src={badge.certificate}
+                          alt={`${badge.label} certificate`}
+                          loading="lazy"
+                          className="absolute inset-0 z-10 h-full w-full scale-[1.04] object-cover opacity-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-100 group-hover:opacity-100 group-focus-within:scale-100 group-focus-within:opacity-100"
+                        />
+                        <a
+                          href={badge.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`${badge.label} credential`}
+                          className="absolute inset-0 z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-default"
+                        />
+                      </>
+                    ) : (
                     <div
-                      className={`absolute inset-0 z-20 flex -translate-y-full flex-col items-center justify-center gap-3 bg-default p-6 text-center transition-transform duration-500 group-hover:translate-y-0 group-focus-within:translate-y-0 ${
+                      className={`absolute inset-0 z-20 flex -translate-y-full flex-col items-center justify-center gap-3 bg-default p-6 text-center transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 group-focus-within:translate-y-0 ${
                         isActive ? 'translate-y-0' : ''
                       }`}
                     >
@@ -74,6 +95,7 @@ export default function CertGrid() {
                         </a>
                       )}
                     </div>
+                    )}
                   </div>
                   <div className="flex items-baseline justify-between gap-3 border-t border-white/10 px-4 py-3">
                     <p className="truncate font-sans text-sm font-bold text-white">{badge.label}</p>

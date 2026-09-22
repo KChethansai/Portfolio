@@ -1,5 +1,6 @@
 import Marquee from './fx/Marquee'
 import { SectionHeading } from './fx/SectionTitle'
+import ScrollReveal from './effects/ScrollReveal'
 import { useHighlightWipe } from './fx/reveal'
 import { skillGroups } from '@/lib/data'
 
@@ -42,11 +43,13 @@ export default function SkillsMarquee() {
             </p>
             <span className="skills-highlight pointer-events-none absolute inset-0 block bg-default" aria-hidden />
           </div>
-          <p className="mt-6 max-w-xl font-sans text-lg leading-relaxed text-white/70 md:text-xl">
-            Every project in this portfolio runs on
-            <strong className="mx-1.5 font-bungee font-normal text-default">real tools</strong>
-            picked for the job.
-          </p>
+          <ScrollReveal y={20}>
+            <p className="mt-6 max-w-xl font-sans text-lg leading-relaxed text-white/70 md:text-xl">
+              Every project in this portfolio runs on
+              <strong className="mx-1.5 font-bungee font-normal text-default">real tools</strong>
+              picked for the job.
+            </p>
+          </ScrollReveal>
         </div>
       </div>
       <div className="relative mt-12 overflow-hidden" style={{ maskImage: EDGE_MASK, WebkitMaskImage: EDGE_MASK }}>

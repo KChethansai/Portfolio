@@ -87,9 +87,10 @@ export const certifications = [
   { title: 'Introduction to Modern AI', url: 'https://www.credly.com/badges/c34be4d9-95a0-48be-bcf3-583cd959a497/public_url' },
 ]
 
-// Badge/certificate collection — credentials only. Project entries were
-// removed: they duplicated the Projects section and the resume supports no
-// "project badge" concept. Growing the collection is appending entries.
+// Badge/certificate collection — credentials only. Hover-swap contract:
+// `badge` is the resting face, `certificate` crossfades in on hover (falls
+// back to the lime label panel while null). Growing the collection is
+// appending entries — layout code never changes.
 export const badges = [
   ...certifications.map((c, i) => ({
     id: `cert-${i}`,

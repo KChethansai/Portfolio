@@ -1,12 +1,15 @@
+import { useRef } from 'react'
 import { SectionHeading } from './fx/SectionTitle'
-import { useHighlightWipe } from './fx/reveal'
+import { useHighlightWipe, useStaggerReveal } from './fx/reveal'
 import { projects } from '@/lib/data'
 
 export default function ProjectsTable() {
+  const sectionRef = useRef(null)
   useHighlightWipe('.projects-highlight')
+  useStaggerReveal(sectionRef, '.project-row, .project-card')
 
   return (
-    <section id="projects" className="relative w-full bg-black text-white">
+    <section ref={sectionRef} id="projects" className="relative w-full bg-black text-white">
       <div className="mx-auto max-w-[1400px] px-5 py-24 md:px-10 md:py-32">
         <SectionHeading
           accent="Selected"
@@ -36,7 +39,7 @@ export default function ProjectsTable() {
                 <tr
                   key={p.title}
                   data-index={i}
-                  className="project-row group transition-colors duration-200 hover:bg-white/[0.04] hover:opacity-100!"
+                  className="project-row group transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-white/[0.04] hover:opacity-100!"
                 >
                   <td className="border-y border-[#222] py-6 pr-4 align-top">
                     <span className="block font-bungee text-3xl leading-none text-default lg:text-4xl">
@@ -71,7 +74,7 @@ export default function ProjectsTable() {
 
         <div className="mt-12 flex flex-col gap-5 md:hidden">
           {projects.map((p, i) => (
-            <article key={p.title} className="rounded-xl border border-white/12 bg-white/[0.02] p-6">
+            <article key={p.title} className="project-card rounded-xl border border-white/12 bg-white/[0.02] p-6 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-white/25">
                 <div className="flex items-center justify-between font-sans text-xs font-bold uppercase tracking-tighter text-white/50">
                   <span>{String(i + 1).padStart(2, '0')}</span>
                   <span>{p.year}</span>

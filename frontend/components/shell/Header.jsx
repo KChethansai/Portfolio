@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import clsx from 'clsx'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { useReducedMotion } from '@/lib/performance'
@@ -7,6 +7,26 @@ export default function Header({ open, onToggle }) {
   const topLineRef = useRef(null)
   const bottomLineRef = useRef(null)
   const reduced = useReducedMotion()
+  // Scroll-aware state: transparent + blend-difference at top, blurred
+  // backdrop pill once scrolled. rAF-throttled, one listener.
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    let raf = 0
+    const onScroll = () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        setScrolled(window.scrollY > 24)
+      })
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      if (raf) cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [])
 
   useGSAP(() => {
     if (!topLineRef.current || !bottomLineRef.current) return
@@ -39,8 +59,10 @@ export default function Header({ open, onToggle }) {
   return (
     <header
       className={clsx(
-        'px-6 top-0 left-0 w-full h-24 md:h-28 flex justify-between items-center bg-transparent z-[999] mix-blend-difference',
-        open ? 'fixed' : 'absolute',
+        'px-6 top-0 left-0 w-full h-24 md:h-28 flex justify-between items-center z-[999] transition-[background-color,border-color,backdrop-filter] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
+        open ? 'fixed bg-transparent' : 'absolute',
+        !open && scrolled && 'fixed bg-black/60 backdrop-blur-md border-b border-white/10',
+        !open && !scrolled && 'bg-transparent mix-blend-difference',
       )}
     >
       <a

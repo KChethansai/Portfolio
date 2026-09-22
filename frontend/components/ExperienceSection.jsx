@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { SectionHeading } from './fx/SectionTitle'
+import { useStaggerReveal } from './fx/reveal'
 import { experience } from '@/lib/data'
 import { useReducedMotion } from '@/lib/performance'
 
@@ -17,6 +18,7 @@ export default function ExperienceSection() {
   const listRef = useRef(null)
   const fillRef = useRef(null)
   const reduced = useReducedMotion()
+  useStaggerReveal(listRef, '.career-item')
 
   useGSAP(() => {
     if (reduced || !listRef.current || !fillRef.current) return
@@ -51,7 +53,7 @@ export default function ExperienceSection() {
           {experience.slice(0, 2).map((job) => (
             <article
               key={job.company}
-              className="relative pl-8 md:pl-12 pb-16 md:pb-20 last:pb-0"
+              className="career-item relative pl-8 md:pl-12 pb-16 md:pb-20 last:pb-0"
             >
               <span aria-hidden className="pointer-events-none absolute left-0 top-2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-default" />
               <div className="flex items-center gap-4">
