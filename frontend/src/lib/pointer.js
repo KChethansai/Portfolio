@@ -19,15 +19,17 @@ export function attachPointer() {
     }
   }
   let raf = 0
+  let lx = 0
+  let ly = 0
   const onMove = (e) => {
+    lx = e.clientX
+    ly = e.clientY
     if (raf) return
-    const { innerWidth, innerHeight } = window
-    const x = e.clientX
-    const y = e.clientY
     raf = requestAnimationFrame(() => {
       raf = 0
-      pointerX.set((x / innerWidth) * 2 - 1)
-      pointerY.set((y / innerHeight) * 2 - 1)
+      const { innerWidth, innerHeight } = window
+      pointerX.set((lx / innerWidth) * 2 - 1)
+      pointerY.set((ly / innerHeight) * 2 - 1)
     })
   }
   const onLeave = () => {

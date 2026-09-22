@@ -62,7 +62,10 @@ export const FIELD_FRAG = /* glsl */ `
     float veins = smoothstep(0.55, 0.85, field);
 
     // Cursor-advected glow, heavily damped by the JS-side lerp.
+    // Screen pointer Y is +1 at bottom; vUv.y is 1 at top — flip so glow
+    // tracks the cursor instead of sitting opposite on the vertical axis.
     vec2 cursor = uPointer * 0.5 + 0.5;
+    cursor.y = 1.0 - cursor.y;
     cursor.x *= uRes.x / uRes.y;
     float glow = exp(-distance(uv, cursor) * 4.0);
 
