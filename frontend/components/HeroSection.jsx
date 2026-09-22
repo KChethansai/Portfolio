@@ -4,7 +4,6 @@ import { profile } from '@/lib/data'
 import { useDeviceCapability, useReducedMotion } from '@/lib/performance'
 import { attachPointer, pointerX, pointerY } from '@/lib/pointer'
 import MagneticButton from './effects/MagneticButton'
-import Scene3D from './effects/Scene3D'
 
 const HEAD_R = 112
 const BODY1_R = 84
@@ -14,8 +13,8 @@ export default function HeroSection() {
   const reduced = useReducedMotion()
   const tier = useDeviceCapability()
   // Goo is the most expensive hero effect (fullscreen SVG filter re-rastered
-  // per frame) — off under reduced motion and on low-tier devices, same gate
-  // as Scene3D. Static h1 covers both cases.
+  // per frame) — off under reduced motion and on low-tier devices.
+  // Static h1 covers both cases.
   const gooOn = !reduced && tier !== 'low'
   const sectionRef = useRef(null)
   const maskId = `hero-mask-${useId().replace(/:/g, '')}`
@@ -57,8 +56,22 @@ export default function HeroSection() {
           className="absolute inset-0"
           style={{ background: 'radial-gradient(60% 40% at 50% 0%, rgba(210,255,0,0.06), transparent 70%)' }}
         />
-        <Scene3D targetRef={sectionRef} />
-        {/* Text-shade: guarantees name/meta contrast whatever pose the 3D object holds. */}
+        {/* Static studio backdrop (ex-Scene3D fallback, promoted to sole treatment). */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 60% 45% at 78% 18%, rgba(210, 255, 0, 0.08), transparent 70%)',
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 55% 45% at 50% 50%, rgba(255, 255, 255, 0.06), transparent 70%)',
+          }}
+        />
+        {/* Text-shade: guarantees name/meta contrast. */}
         <div
           className="absolute inset-0"
           style={{ background: 'radial-gradient(48% 42% at 50% 46%, rgba(0,0,0,0.55), transparent 70%)' }}

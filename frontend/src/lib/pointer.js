@@ -1,5 +1,5 @@
 // Single shared pointer source for the whole page. One window listener
-// (ref-counted, rAF-throttled), consumed as springs by Hero, Scene3D,
+// (ref-counted, rAF-throttled), consumed as springs by Hero,
 // magnetic buttons and cursor followers. Values are viewport ratios in
 // [-1, 1]; consumers derive their own depth via useSpring/useTransform.
 import { motionValue } from 'motion/react'
