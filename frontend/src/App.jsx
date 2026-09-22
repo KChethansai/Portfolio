@@ -24,19 +24,22 @@ function markSeen() {
 
 export default function App() {
   const [seen] = useState(seenLoader)
-  const [exiting, setExiting] = useState(seen)
+  // `introReady` flips when the curtain lift starts. Home mounts UNDER the
+  // fixed curtain from t=0 so the lift reveals a live page — one continuous
+  // motion, not two separate mounts. Hero entrances stay parked until then.
+  const [introReady, setIntroReady] = useState(seen)
 
   useEffect(() => {
     if (!seen) markSeen()
   }, [seen])
 
-  // Fires when the curtain lift starts — Home mounts underneath it.
-  const onExitStart = useCallback(() => setExiting(true), [])
+  // Fires when the curtain lift starts.
+  const onExitStart = useCallback(() => setIntroReady(true), [])
 
   return (
     <>
-      <AnimatePresence>{!exiting && <Preloader onDone={onExitStart} />}</AnimatePresence>
-      {exiting && <Home />}
+      <Home introReady={introReady} />
+      <AnimatePresence>{!introReady && <Preloader onDone={onExitStart} />}</AnimatePresence>
     </>
   )
 }

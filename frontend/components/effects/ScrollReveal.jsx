@@ -24,7 +24,7 @@ export default function ScrollReveal({
         autoAlpha: 1,
         duration: 0.9,
         delay,
-        ease: 'power3.out',
+        ease: 'expo.out',
         scrollTrigger: { trigger: ref.current, start: 'top 88%', once: true },
       },
     )

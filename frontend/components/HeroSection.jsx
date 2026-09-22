@@ -9,7 +9,7 @@ const HEAD_R = 112
 const BODY1_R = 84
 const BODY2_R = 63
 
-export default function HeroSection() {
+export default function HeroSection({ active = true }) {
   const reduced = useReducedMotion()
   const tier = useDeviceCapability()
   // Goo is the most expensive hero effect (fullscreen SVG filter re-rastered
@@ -113,14 +113,24 @@ export default function HeroSection() {
         <div className="grid justify-items-center">
           <h1 className={`[grid-area:1/1] font-sans font-black text-white ${nameSize}`}>
             {words.map((w, i) => (
-              <span key={i} className="block">
-                {w}
+              <span key={i} className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
+                <motion.span
+                  className="block will-change-transform"
+                  initial={reduced ? false : { yPercent: 110 }}
+                  animate={active ? { yPercent: 0 } : {}}
+                  transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.1 + i * 0.09 }}
+                >
+                  {w}
+                </motion.span>
               </span>
             ))}
           </h1>
           {gooOn && (
             <motion.div
               aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={active ? { opacity: 1 } : {}}
+              transition={{ duration: 0.8, delay: 0.55 }}
               style={{
                 x: revealX,
                 y: revealY,
@@ -142,35 +152,35 @@ export default function HeroSection() {
         <div className="mt-8 flex flex-col items-center">
           <motion.p
             initial={reduced ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
+            animate={active ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.9, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className="font-sans text-sm font-semibold uppercase tracking-wide text-default md:text-base"
           >
             {profile.roles.join(' · ')}
           </motion.p>
           <motion.p
             initial={reduced ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.35 }}
+            animate={active ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.9, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="mt-4 max-w-[60ch] text-sm leading-relaxed text-white/60 md:text-base"
           >
             {profile.tagline}
           </motion.p>
           <motion.div
             initial={reduced ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.5 }}
+            animate={active ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.9, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
             className="mt-8 flex flex-wrap justify-center gap-4"
           >
             <MagneticButton
               href="#intro"
-              className="rounded-full bg-white px-7 py-3 text-sm font-semibold text-black transition-colors duration-300 hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-default"
+              className="rounded-full bg-white px-7 py-3 text-sm font-semibold text-black transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-default"
             >
               View Work
             </MagneticButton>
             <MagneticButton
               href={`mailto:${profile.email}`}
-              className="rounded-full border border-white/15 px-7 py-3 text-sm font-medium text-white/80 transition-colors duration-300 hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-default"
+              className="rounded-full border border-white/15 px-7 py-3 text-sm font-medium text-white/80 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-default"
             >
               Contact
             </MagneticButton>

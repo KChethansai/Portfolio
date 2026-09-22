@@ -11,7 +11,7 @@ const SkillsMarquee = lazy(() => import('./SkillsMarquee'))
 const CertGrid = lazy(() => import('./CertGrid'))
 const SiteFooter = lazy(() => import('./SiteFooter'))
 
-export default function Home() {
+export default function Home({ introReady = true }) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -26,7 +26,7 @@ export default function Home() {
 
       <main id="main-content" className="flex min-h-screen flex-col">
       <Suspense fallback={null}>
-        <HeroSection />
+        <HeroSection active={introReady} />
       </Suspense>
 
       <Suspense fallback={null}>

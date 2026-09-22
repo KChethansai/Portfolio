@@ -21,7 +21,7 @@ export default function Preloader({ onDone }) {
     const tl = gsap.timeline({ delay: d(0.5) })
     tl.to(counter, {
       value: 100,
-      duration: d(4),
+      duration: d(2.2),
       ease: 'none',
       onUpdate: () => {
         if (counterRef.current) counterRef.current.innerText = `${Math.floor(counter.value)}%`
