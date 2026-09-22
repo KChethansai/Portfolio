@@ -10,13 +10,17 @@ const ProjectsTable = lazy(() => import('./ProjectsTable'))
 const SkillsMarquee = lazy(() => import('./SkillsMarquee'))
 const CertGrid = lazy(() => import('./CertGrid'))
 const SiteFooter = lazy(() => import('./SiteFooter'))
+const AmbientField = lazy(() => import('./effects/field/AmbientField'))
 
 export default function Home({ introReady = true }) {
   const [open, setOpen] = useState(false)
 
   return (
-    <div className="wrap-x relative z-10 flex min-h-screen flex-col bg-black">
+    <div className="wrap-x relative z-10 flex min-h-screen flex-col bg-transparent">
       <NoiseOverlay />
+      <Suspense fallback={null}>
+        <AmbientField />
+      </Suspense>
       <Suspense fallback={null}>
         <Header open={open} onToggle={() => setOpen((v) => !v)} />
       </Suspense>

@@ -30,7 +30,7 @@ export default function SkillsMarquee() {
   useHighlightWipe('.skills-highlight')
 
   return (
-    <section id="skills" className="relative w-full overflow-hidden bg-black py-24 text-white md:py-32">
+    <section id="skills" className="relative w-full overflow-hidden bg-transparent py-24 text-white md:py-32">
       <div className="px-5 md:px-10">
         <SectionHeading
           accent="Stack"

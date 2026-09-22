@@ -6,7 +6,7 @@ import { stats } from '@/lib/data'
 export default function StatsSection() {
 
   return (
-    <section id="intro" className="relative w-full overflow-hidden bg-black text-white">
+    <section id="intro" className="relative w-full overflow-hidden bg-transparent text-white">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10 pt-24 md:pt-32 pb-16 md:pb-24">
         <SectionHeading
           accent="Intro"

@@ -68,7 +68,7 @@ export default function SiteFooter() {
   ]
 
   return (
-    <footer id="contact" className="relative w-full bg-black px-4 pb-6 pt-24 md:px-5 md:pt-32">
+    <footer id="contact" className="relative w-full bg-transparent px-4 pb-6 pt-24 md:px-5 md:pt-32">
       <div className="relative overflow-hidden rounded-lg border border-white/10 bg-white/[0.02] px-6 py-20 md:py-28 [--mask-url:url(/svgs/image-bg.svg)] [-webkit-mask-image:var(--mask-url)] [mask-image:var(--mask-url)] [-webkit-mask-size:cover] [mask-size:cover] [-webkit-mask-position:center] [mask-position:center] [-webkit-mask-repeat:no-repeat] [mask-repeat:no-repeat]">
         <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-12 text-center md:gap-16">
           <ScrollReveal y={32}>
