@@ -1,45 +1,40 @@
-﻿import { useCallback, useEffect, useState } from 'react'
-import { AnimatePresence } from 'motion/react'
-import Preloader from '../components/shell/Preloader'
-import Home from '../components/Home'
-
-// The loader is an intro, not a tax — one play per session. Refreshing
-// mid-boot still counts as seen, so it never replays on the same session.
-function seenLoader() {
-  if (typeof window === 'undefined') return false
-  try {
-    return window.sessionStorage.getItem('pl_seen') === '1'
-  } catch {
-    return false
-  }
-}
-
-function markSeen() {
-  try {
-    window.sessionStorage.setItem('pl_seen', '1')
-  } catch {
-    /* storage unavailable — loader just replays */
-  }
-}
+﻿import { useState } from 'react'
+import Header from '@/components/shell/Header'
+import Menu from '@/components/shell/Menu'
+import Hero from '@/components/sections/Hero'
+import ScrollStrip from '@/components/effects/ScrollStrip'
+import About from '@/components/sections/About'
+import Experience from '@/components/sections/Experience'
+import Projects from '@/components/sections/Projects'
+import Skills from '@/components/sections/Skills'
+import Certificates from '@/components/sections/Certificates'
+import Contact from '@/components/sections/Contact'
 
 export default function App() {
-  const [seen] = useState(seenLoader)
-  // `introReady` flips when the curtain lift starts. Home mounts UNDER the
-  // fixed curtain from t=0 so the lift reveals a live page — one continuous
-  // motion, not two separate mounts. Hero entrances stay parked until then.
-  const [introReady, setIntroReady] = useState(seen)
-
-  useEffect(() => {
-    if (!seen) markSeen()
-  }, [seen])
-
-  // Fires when the curtain lift starts.
-  const onExitStart = useCallback(() => setIntroReady(true), [])
+  const [menuOpen, setMenuOpen] = useState(false)
 
   return (
     <>
-      <Home introReady={introReady} />
-      <AnimatePresence>{!introReady && <Preloader onDone={onExitStart} />}</AnimatePresence>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
+
+      <Header onMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
+      <Menu open={menuOpen} onClose={() => setMenuOpen(false)} />
+
+      <main id="main-content" className="relative z-10 bg-paper text-ink">
+        <Hero />
+        <ScrollStrip />
+        <About />
+        <Projects />
+        <Skills />
+        <Certificates />
+        <Experience />
+      </main>
+
+      <div className="relative z-10 bg-paper">
+        <Contact />
+      </div>
     </>
   )
 }
