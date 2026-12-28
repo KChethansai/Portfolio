@@ -39,7 +39,6 @@ export default function Header({ onMenu, menuOpen = false }) {
         </button>
 
         <div className="flex items-center gap-5 md:gap-8">
-          <span className="mono hidden text-muted md:block">{profile.location}</span>
           <button
             type="button"
             onClick={onMenu}

@@ -128,9 +128,6 @@ export default function Menu({ open, onClose }) {
                     }}
                     className="group flex items-baseline gap-4 py-1.5 md:gap-6"
                   >
-                    <span className="mono w-8 shrink-0 text-muted transition-colors group-hover:text-muted">
-                      {item.index}
-                    </span>
                     <span className="display text-[clamp(2.5rem,7.2vw,6.5rem)] uppercase leading-[0.95] text-fg transition-colors duration-300 group-hover:text-muted">
                       {item.label}
                     </span>
@@ -142,7 +139,6 @@ export default function Menu({ open, onClose }) {
 
           <div className="flex flex-col gap-8 lg:border-l lg:border-line lg:pl-10">
             <div data-menu-meta>
-              <p className="mono mb-2 text-muted">Email</p>
               <a
                 href={`mailto:${profile.email}`}
                 className="font-display break-all text-xl tracking-tight text-fg transition-colors hover:text-muted md:text-2xl"
@@ -151,7 +147,6 @@ export default function Menu({ open, onClose }) {
               </a>
             </div>
             <div data-menu-meta>
-              <p className="mono mb-2 text-muted">Phone</p>
               <a
                 href={`tel:${profile.phone}`}
                 className="font-display text-xl tracking-tight text-fg transition-colors hover:text-muted md:text-2xl"
@@ -160,7 +155,6 @@ export default function Menu({ open, onClose }) {
               </a>
             </div>
             <div data-menu-meta>
-              <p className="mono mb-3 text-muted">Elsewhere</p>
               <ul className="flex flex-col gap-2">
                 {socials.map((s) => (
                   <li key={s.label}>
@@ -173,24 +167,14 @@ export default function Menu({ open, onClose }) {
                       <span className="font-display text-lg text-fg transition-colors group-hover:text-muted md:text-xl">
                         {s.label}
                       </span>
-                      <span className="mono text-muted">{s.handle}</span>
                     </a>
                   </li>
                 ))}
               </ul>
             </div>
-            <p data-menu-meta className="mono mt-auto text-muted">
-              {profile.location}
-              <br />
-              {profile.degreeShort}
-            </p>
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-line pt-4" data-menu-meta>
-          <span className="mono text-muted">Portfolio / 2026</span>
-          <span className="mono text-muted">Hyderabad, India</span>
-        </div>
       </div>
     </div>
   )

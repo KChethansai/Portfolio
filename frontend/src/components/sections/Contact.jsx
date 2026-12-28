@@ -80,8 +80,7 @@ export default function Contact() {
 
         <div data-fade className="mt-10 grid gap-10 border-t border-line pt-8 sm:grid-cols-3">
           <nav aria-label="Direct">
-            <p className="mono text-muted">Direct</p>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="space-y-2.5">
               {details.map((item) => (
                 <li key={item.label} className="text-fg">
                   {item.href ? (
@@ -97,8 +96,7 @@ export default function Contact() {
           </nav>
 
           <nav aria-label="Elsewhere">
-            <p className="mono text-muted">Elsewhere</p>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="space-y-2.5">
               {socials.map((social) => (
                 <li key={social.label}>
                   <FooterLink href={social.href} label={`${social.label}: ${social.handle}`}>
@@ -110,8 +108,7 @@ export default function Contact() {
           </nav>
 
           <nav aria-label="Footer">
-            <p className="mono text-muted">Menu</p>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="space-y-2.5">
               {nav.map((item) => (
                 <li key={item.href}>
                   <a href={item.href} className="link-line text-fg">
