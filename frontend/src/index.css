@@ -2,8 +2,6 @@
 
 /* ------------------------------------------------------------------ */
 /* Type — self-hosted variable fonts (OFL), swap, preloaded.          */
-/* Bricolage Grotesque (headings) · Instrument Sans (body) ·          */
-/* JetBrains Mono (index labels/numbers only).                        */
 /* ------------------------------------------------------------------ */
 @font-face {
   font-family: "Bricolage Grotesque";
@@ -28,38 +26,64 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Palette — paper / ink / cobalt / grey. Cobalt is the only hue.    */
+/* Design tokens — ONE dark system. Every section/menu/footer uses   */
+/* only these. No light mode, no toggle.                             */
 /* ------------------------------------------------------------------ */
 :root {
-  --paper: #ffffff;
-  --ink: #000000;
-  --cobalt: #1f3fd1;
-  --grey: #e6e8ec;
-  --line: #e6e8ec;
-  --line-strong: #c6cbd4;
-  --surface: #f6f7f9;
-  --ink-muted: #565b64;
-  --ink-dim: #8b9099;
+  color-scheme: dark;
+
+  /* Colour */
+  --bg: #121212;
+  --surface: #1a1a1a;
+  --surface-2: #1f1f1f;
+  --fg: #f2f2f0;
+  --muted: #9a9a96;
+  --line: #2a2a2a;
+  --line-strong: #3d3d3a;
+
+  /* Type scale */
+  --text-display: clamp(3rem, 9vw, 8.5rem);
+  --text-h2: clamp(2.6rem, 7vw, 6rem);
+  --text-h3: clamp(1.5rem, 3.2vw, 2.6rem);
+  --text-body: 1rem;
+  --text-label: 0.6875rem;
+
+  /* Spacing */
+  --space-section: clamp(6rem, 12vw, 11rem);
+  --space-shell: clamp(1.25rem, 4vw, 4rem);
+  --footer-h: clamp(30rem, 72svh, 40rem);
+
+  /* Motion — one shared easing/durations (mirrored in lib/motion.js) */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 0.35s;
+  --dur-med: 0.7s;
   --radius: 0rem;
 }
 
 @theme {
-  --color-paper: var(--paper);
-  --color-background: var(--paper);
-  --color-ink: var(--ink);
-  --color-foreground: var(--ink);
-  --color-cobalt: var(--cobalt);
-  --color-acid: var(--cobalt);
-  --color-acid-soft: #7d92e4;
-  --color-grey: var(--grey);
+  --color-bg: var(--bg);
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-foreground: var(--fg);
+  --color-muted: var(--muted);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --color-surface: var(--surface);
-  --color-ink-muted: var(--ink-muted);
-  --color-ink-dim: var(--ink-dim);
-  --color-primary: var(--ink);
-  --color-primary-foreground: var(--paper);
+  --color-primary: var(--fg);
+  --color-primary-foreground: var(--bg);
   --color-border: var(--line);
+
+  /* Pass-2 migration aliases for not-yet-rewritten sections.
+     Removed once every component uses bg/fg/muted directly. */
+  --color-paper: var(--bg);
+  --color-ink: var(--fg);
+  --color-ink-muted: var(--muted);
+  --color-ink-dim: var(--muted);
+  --color-acid: var(--fg);
+  --color-acid-soft: var(--muted);
+  --color-cobalt: var(--fg);
+  --color-grey: var(--line);
 
   --font-display: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
   --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
@@ -70,7 +94,7 @@
   --radius-lg: 0rem;
   --radius-xl: 0rem;
 
-  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ------------------------------------------------------------------ */
@@ -85,11 +109,10 @@
   }
 
   html {
-    background: var(--paper);
+    background: var(--bg);
     -webkit-text-size-adjust: 100%;
     scrollbar-width: thin;
     scrollbar-color: var(--line-strong) transparent;
-    scroll-behavior: smooth;
   }
 
   html.lenis,
@@ -109,10 +132,10 @@
   body {
     margin: 0;
     min-height: 100dvh;
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--bg);
+    color: var(--fg);
     font-family: var(--font-sans);
-    font-size: 1rem;
+    font-size: var(--text-body);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -122,17 +145,17 @@
 
   #root {
     min-height: 100dvh;
-    background: var(--paper);
+    background: var(--bg);
     isolation: isolate;
   }
 
   ::selection {
-    background: var(--cobalt);
-    color: var(--paper);
+    background: var(--fg);
+    color: var(--bg);
   }
 
   :focus-visible {
-    outline: 2px solid var(--cobalt);
+    outline: 2px solid var(--fg);
     outline-offset: 3px;
   }
 
@@ -172,25 +195,39 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Utilities                                                          */
+/* Utilities (token-driven)                                           */
 /* ------------------------------------------------------------------ */
 .shell {
   width: 100%;
   max-width: 1440px;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 4rem);
+  padding-inline: var(--space-shell);
+}
+
+.section {
+  padding-block: var(--space-section);
 }
 
 .display {
   font-family: var(--font-display);
-  font-weight: 640;
-  letter-spacing: -0.025em;
-  line-height: 0.96;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+
+.t-display {
+  font-size: var(--text-display);
+}
+.t-h2 {
+  font-size: var(--text-h2);
+}
+.t-h3 {
+  font-size: var(--text-h3);
 }
 
 .mono {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--text-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   line-height: 1.4;
@@ -201,24 +238,52 @@
   align-items: center;
   gap: 0.625rem;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: var(--text-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .eyebrow::before {
   content: "";
   width: 1.75rem;
-  height: 2px;
-  background: var(--cobalt);
+  height: 1px;
+  background: var(--fg);
   flex: none;
 }
 
-.rule-cobalt {
-  height: 2px;
+/* Masked line reveal: outer clips, inner translates (transform only). */
+.lm {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.li {
+  display: block;
+  will-change: transform;
+}
+
+/* Growing underline for text links (transform only). */
+.link-line {
+  position: relative;
+}
+.link-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 1px;
   width: 100%;
-  background: var(--cobalt);
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--dur-med) var(--ease);
+}
+.link-line:hover::after,
+.link-line:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
 }
 
 .text-outline {
@@ -248,51 +313,38 @@
   left: 0.75rem;
   z-index: 10000;
   transform: translateY(-200%);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--fg);
+  color: var(--bg);
   padding: 0.65rem 1rem;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--text-label);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  transition: transform 0.2s var(--ease-expo);
+  transition: transform var(--dur-fast) var(--ease);
 }
 .skip-link:focus {
   transform: translateY(0);
 }
 
-/* Footer dot strip — points echoing the hero field (CSS dots only). */
-.footer-dots {
-  height: 96px;
-  overflow: hidden;
-  position: relative;
-}
-.footer-dots__line {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 200%;
-  height: 64px;
-  transform: translateY(-50%);
-  background-image:
-    radial-gradient(circle, rgb(0 0 0 / 0.4) 1.5px, transparent 2px),
-    radial-gradient(circle, rgb(31 63 209 / 0.55) 1.2px, transparent 1.8px),
-    radial-gradient(circle, rgb(0 0 0 / 0.22) 1px, transparent 1.6px);
-  background-position: 0 8px, 24px 22px, 48px 14px;
-  background-size: 72px 38px, 110px 44px, 160px 52px;
-  animation: footer-dots-move 22s linear infinite;
-}
-@keyframes footer-dots-move {
-  from {
-    transform: translate3d(0, -50%, 0);
+/* Footer uncovered from beneath the last section (desktop, motion ok).
+   main is pulled up over a fixed footer; the spacer margin is the reveal. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .footer-reveal {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--footer-h);
+    z-index: 0;
+    overflow: hidden;
   }
-  to {
-    transform: translate3d(-50%, -50%, 0);
+  .has-footer-reveal {
+    margin-bottom: var(--footer-h);
   }
 }
 
 /* ------------------------------------------------------------------ */
-/* Reduced motion — everything lands in its final state.              */
+/* Reduced motion — final states everywhere.                          */
 /* ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -305,8 +357,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-  .footer-dots__line {
-    animation: none !important;
   }
 }

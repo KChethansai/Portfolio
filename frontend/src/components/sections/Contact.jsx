@@ -78,9 +78,6 @@ export default function Contact() {
       aria-labelledby="contact-title"
       className="relative border-t border-line"
     >
-      <div className="footer-dots" aria-hidden="true">
-        <div className="footer-dots__line" />
-      </div>
       <div ref={rootRef} className="shell py-[clamp(5rem,10vw,9rem)]">
         <div data-reveal className="flex items-start justify-between gap-6">
           <div>
