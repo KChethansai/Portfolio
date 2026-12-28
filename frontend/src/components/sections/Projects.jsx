@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { gsap } from '@/lib/gsap'
 import { projects } from '@/lib/data'
 import { useReducedMotion } from '@/lib/performance'
-import { revealFades, revealLines } from '@/lib/motion'
+import { DUR_LINE, EASE, revealFades, revealLines } from '@/lib/motion'
 import SectionHeading from '@/components/fx/SectionHeading'
 
 // Hand-authored deterministic curve. Illustrative only — no real trading data.
@@ -172,8 +172,8 @@ export default function Projects() {
         gsap.fromTo(reveal, { scaleX: 0 }, {
           scaleX: 1,
           transformOrigin: '0px 0px',
-          duration: 1.7,
-          ease: 'power2.inOut',
+          duration: DUR_LINE,
+          ease: EASE,
           scrollTrigger: { trigger: '[data-stack-card]', start: 'top 80%', once: true },
         })
       }

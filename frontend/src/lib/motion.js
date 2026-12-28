@@ -11,7 +11,7 @@ export const DUR_FADE = 0.9
 export const DUR_FAST = 0.35
 
 /** Headings reveal line by line from behind a mask ([data-lines] group). */
-export function revealLines(scope, { start = 'top 86%' } = {}) {
+export function revealLines(scope, { start = 'top 85%' } = {}) {
   if (!scope) return
   gsap.utils.toArray('[data-lines]', scope).forEach((group) => {
     const inners = group.querySelectorAll('[data-line-inner]')
@@ -31,7 +31,7 @@ export function revealLines(scope, { start = 'top 86%' } = {}) {
 }
 
 /** Quiet rise/fade for blocks marked [data-fade]. */
-export function revealFades(scope, { start = 'top 88%' } = {}) {
+export function revealFades(scope, { start = 'top 85%' } = {}) {
   if (!scope) return
   gsap.utils.toArray('[data-fade]', scope).forEach((el) => {
     gsap.fromTo(

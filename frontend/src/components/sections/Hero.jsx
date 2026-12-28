@@ -24,7 +24,7 @@ export default function Hero() {
       gsap.fromTo(
         '[data-hero-fade]',
         { y: 18, autoAlpha: 0 },
-        { y: 0, autoAlpha: 1, duration: 0.9, ease: EASE, stagger: 0.08, delay: 0.45 },
+        { y: 0, autoAlpha: 1, duration: 0.7, ease: EASE, stagger: 0.08, delay: 0.35 },
       )
     }, root)
     return () => ctx.revert()

@@ -75,7 +75,7 @@ export default function Menu({ open, onClose }) {
     } else {
       const tl = gsap.timeline()
       tl.to(links, { yPercent: -40, autoAlpha: 0, duration: 0.25, stagger: 0.02, ease: 'power2.in' })
-      tl.to(root, { clipPath: 'inset(0 0 100% 0)', duration: 0.55, ease: 'expo.inOut' }, 0.05)
+      tl.to(root, { clipPath: 'inset(0 0 100% 0)', duration: 0.7, ease: 'expo.inOut' }, 0.05)
       tl.set(root, { pointerEvents: 'none' })
     }
   }, [open, reduced])
