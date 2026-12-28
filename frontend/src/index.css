@@ -297,6 +297,16 @@
   transform: translateY(0);
 }
 
+/* ------------------------------------------------------------------ */
+/* Morph stage hand-off: when the flat SVG morph shape owns a         */
+/* container's outline, hide only the element's background & border   */
+/* so layout geometry stays identical and no double border appears.   */
+/* ------------------------------------------------------------------ */
+.morph-surface-off {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
 /* Footer uncovered from beneath the last section (desktop, motion ok).
    main is pulled up over a fixed footer; the spacer margin is the reveal. */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {

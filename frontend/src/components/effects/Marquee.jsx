@@ -62,7 +62,7 @@ export default function Marquee() {
   }, [reduced])
 
   return (
-    <div className="overflow-hidden border-y border-line py-5 md:py-7" aria-hidden="true">
+    <div data-marquee className="overflow-hidden border-y border-line py-5 md:py-7" aria-hidden="true">
       <div ref={rowRef} className="flex w-max items-baseline will-change-transform">
         {[0, 1].map((copy) => (
           <span key={copy} className="flex items-baseline">

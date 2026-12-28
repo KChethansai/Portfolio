@@ -39,17 +39,19 @@ export default function Hero() {
     <section id="top" ref={rootRef} aria-labelledby="hero-heading" className="relative">
       <div className="shell flex min-h-[100svh] flex-col justify-center pt-24 pb-10 md:pt-28">
         <div>
-          <h1 id="hero-heading" className="display t-display max-w-[19ch]">
-            {LINES.map((line) => (
-              <span key={line} className="lm">
-                <span data-line-inner className="li">
-                  {line}
+          <div data-hero-morph-src className="inline-block max-w-full">
+            <h1 id="hero-heading" className="display t-display max-w-[19ch]">
+              {LINES.map((line) => (
+                <span key={line} className="lm">
+                  <span data-line-inner className="li">
+                    {line}
+                  </span>
                 </span>
-              </span>
-            ))}
-          </h1>
+              ))}
+            </h1>
+          </div>
 
-          <div data-hero-fade className="mt-8 flex flex-wrap items-center gap-3 md:mt-10">
+          <div data-hero-fade data-hero-ctas className="mt-8 flex flex-wrap items-center gap-3 md:mt-10">
             <a
               href="#projects"
               onClick={(e) => go(e, '#projects')}
