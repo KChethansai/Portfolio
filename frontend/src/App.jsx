@@ -22,19 +22,21 @@ export default function App() {
       <Header onMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
       <Menu open={menuOpen} onClose={() => setMenuOpen(false)} />
 
-      <main id="main-content" className="relative z-10 bg-paper text-ink">
-        <Hero />
-        <About />
-        <Marquee />
-        <Projects />
-        <Skills />
-        <Certificates />
-        <Experience />
-      </main>
-
-      <div className="relative z-10 bg-paper">
-        <Contact />
+      {/* Opaque page layer above the fixed footer; its bottom margin (desktop)
+          is the space the footer is uncovered into. See index.css. */}
+      <div className="has-footer-reveal relative z-10 bg-bg shadow-[0_-1px_0_0_#2A2A2A]">
+        <main id="main-content" className="relative bg-bg text-fg">
+          <Hero />
+          <About />
+          <Marquee />
+          <Projects />
+          <Skills />
+          <Certificates />
+          <Experience />
+        </main>
       </div>
+
+      <Contact />
     </>
   )
 }
