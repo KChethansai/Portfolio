@@ -43,7 +43,7 @@ export default function Hero() {
             {profile.name} · {profile.location}
           </p>
 
-          <h1 id="hero-heading" className="display t-display mt-6 max-w-[13ch] md:mt-8">
+          <h1 id="hero-heading" className="display t-display mt-6 max-w-[19ch] md:mt-8">
             {LINES.map((line) => (
               <span key={line} className="lm">
                 <span data-line-inner className="li">

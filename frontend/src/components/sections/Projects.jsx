@@ -114,7 +114,7 @@ function ProjectCard({ project, index, animated }) {
       style={{ top: `calc(6rem + ${index * 0.875}rem)` }}
     >
       <div className="grid lg:grid-cols-12">
-        <div className="flex flex-col p-5 sm:p-7 lg:col-span-7 lg:p-10">
+        <div className={`flex flex-col p-5 sm:p-7 lg:p-10 ${flagship ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-line pb-4">
             <span className="mono text-muted">{String(index + 1).padStart(2, '0')}</span>
             <span className="mono text-muted">

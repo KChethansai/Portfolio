@@ -51,7 +51,7 @@
   /* Spacing */
   --space-section: clamp(6rem, 12vw, 11rem);
   --space-shell: clamp(1.25rem, 4vw, 4rem);
-  --footer-h: clamp(30rem, 72svh, 40rem);
+  --footer-h: clamp(36rem, 100svh, 64rem);
 
   /* Motion — one shared easing/durations (mirrored in lib/motion.js) */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
