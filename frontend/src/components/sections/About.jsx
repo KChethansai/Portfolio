@@ -3,7 +3,7 @@ import { gsap } from '@/lib/gsap'
 import { useReducedMotion } from '@/lib/performance'
 import { revealFades, revealLines } from '@/lib/motion'
 import SectionHeading from '@/components/fx/SectionHeading'
-import { education, facts } from '@/lib/data'
+import { facts } from '@/lib/data'
 
 // 32 words, every fact already in data.js — nothing invented.
 const STATEMENT =
@@ -71,14 +71,11 @@ export default function About() {
                   <dt className="mono pt-1 text-muted">{fact.label}</dt>
                   <dd>
                     <p className="text-base text-fg">{fact.value}</p>
-                    <p className="mono mt-1 text-muted">{fact.meta}</p>
+                    {fact.meta && <p className="mono mt-1 text-muted">{fact.meta}</p>}
                   </dd>
                 </div>
               ))}
             </dl>
-            <p data-fade className="mono mt-6 text-muted">
-              {education.degree} · {education.field} · {education.years}
-            </p>
           </div>
         </div>
       </div>

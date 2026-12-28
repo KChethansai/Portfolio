@@ -233,7 +233,7 @@ export const socials = [
 
 export const facts = [
   { label: 'Education', value: 'B.Tech CSE — Data Science', meta: 'Anurag University · 2024–2028' },
-  { label: 'CGPA', value: '8.91', meta: 'Strong academic record' },
-  { label: 'Based in', value: 'Hyderabad, India', meta: 'On-site · Remote' },
+  { label: 'CGPA', value: '8.91', meta: '' },
+  { label: 'Based in', value: 'Hyderabad, India', meta: '' },
   { label: 'Focus', value: 'Full-stack MERN + ML', meta: 'React · Node · Python · XGBoost' },
 ]

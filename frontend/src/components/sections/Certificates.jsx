@@ -46,7 +46,7 @@ export default function Certificates() {
         <SectionHeading id="badges-title" lines={['Certificates']} />
 
         <ul data-fade className="mt-12 grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-2 md:mt-16 lg:grid-cols-3">
-          {certifications.map((item, index) => (
+          {certifications.map((item) => (
             <li key={item.id} className="bg-bg">
               <a
                 href={item.url}
@@ -55,9 +55,6 @@ export default function Certificates() {
                 aria-label={`${item.title} — ${item.issuer} (opens in a new tab)`}
                 className="group flex h-full flex-col bg-bg p-5 transition-colors duration-300 hover:bg-surface md:p-6"
               >
-                <span className="mono self-end text-muted">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
                 <span className="flex h-44 items-center justify-center md:h-48">
                   <BadgeMark item={item} />
                 </span>

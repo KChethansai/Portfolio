@@ -51,7 +51,6 @@ function PnlChart({ project, animated }) {
     <div className="flex flex-col justify-between bg-bg p-5 lg:flex-1 lg:p-7" aria-hidden="true">
       <div className="flex items-start justify-between gap-4">
         <p className="mono text-fg">Simulated P&amp;L · illustrative</p>
-        <p className="mono shrink-0 text-muted">{project.metric.value} stocks</p>
       </div>
       <svg
         viewBox={`0 0 ${PLOT_W} 300`}
@@ -96,10 +95,6 @@ function PnlChart({ project, animated }) {
         several pullbacks between {start} and {end}. Decorative only — not real trading results
         or user data.
       </p>
-      <div className="mt-5 flex items-center justify-between gap-4 border-t border-line pt-3">
-        <span className="mono text-muted">{start}</span>
-        <span className="mono text-muted">{end}</span>
-      </div>
     </div>
   )
 }
@@ -116,7 +111,6 @@ function ProjectCard({ project, index, animated }) {
       <div className="grid lg:grid-cols-12">
         <div className={`flex flex-col p-5 sm:p-7 lg:p-10 ${flagship ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-line pb-4">
-            <span className="mono text-muted">{String(index + 1).padStart(2, '0')}</span>
             <span className="mono text-muted">
               {project.role} / {project.dates}
             </span>
@@ -125,7 +119,6 @@ function ProjectCard({ project, index, animated }) {
           <h3 className="display mt-7 text-[clamp(2.2rem,5vw,4.25rem)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">
             {project.title}
           </h3>
-          <p className="mono mt-3 text-muted">{project.subtitle}</p>
           <p className="mt-5 max-w-[54ch] text-sm leading-relaxed text-muted md:text-base">
             {project.summary}
           </p>
@@ -219,9 +212,6 @@ export default function Projects() {
       <div className="shell section">
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
           <SectionHeading id="projects-heading" lines={['Selected', 'work.']} />
-          <p data-fade className="mono pb-2 text-muted">
-            {projects.length} projects
-          </p>
         </div>
 
         <div className="mt-10 flex flex-col gap-6 lg:gap-[14vh]">
