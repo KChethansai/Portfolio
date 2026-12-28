@@ -1,3 +1,16 @@
+import { useEffect, useRef } from 'react'
+import {
+  EASE_MORPH,
+  MORPH_COLORS,
+  createMorphDriver,
+  lerp,
+  lerpColor,
+  observeSurface,
+  segProgress,
+  setRectBox,
+} from '@/lib/morph-surface'
+import { gsap } from '@/lib/gsap'
+
 // Hand-authored deterministic curve. Illustrative only — no real trading data.
 const CURVE = [
   2, 5, 3, 8, 6, 11, 9, 7, 12, 16, 13, 10, 14, 19, 17, 22, 20, 26, 23, 28, 25,
@@ -94,15 +107,133 @@ function PnlChart({ project, animated }) {
 
 export default function ProjectCard({ project, index, animated }) {
   const flagship = project.flagship
+  const cardRef = useRef(null)
+  const innerRef = useRef(null)
+  const svgRef = useRef(null)
+  const outerRef = useRef(null)
+  const bandRefs = useRef([null, null, null])
+
+  // Morph 2 (second half): each real project card opens from 3 soft dark
+  // horizontal bands that fuse seamlessly edge-to-edge into its exact sharp
+  // #1A1A1A frame. Zero hand-off flash, zero edge mismatch, exact reverse.
+  useEffect(() => {
+    if (!animated) return
+    const card = cardRef.current
+    const inner = innerRef.current
+    const svg = svgRef.current
+    const outer = outerRef.current
+    const bands = bandRefs.current.slice()
+    if (!card || !inner || !svg || !outer || bands.some((b) => !b)) return
+
+    const ease = gsap.parseEase(EASE_MORPH)
+    let w = card.offsetWidth || 1
+    let h = card.offsetHeight || 1
+    let lastP = 0
+    const mm = gsap.matchMedia()
+
+    const paint = (p, isDesktop) => {
+      lastP = p
+      const mergeT = segProgress(p, [0.0, 0.88], ease)
+      // Tight content overlap so cards never look like giant empty slabs.
+      const textIn = segProgress(p, [0.24, 0.76], ease)
+      inner.style.opacity = textIn < 0.004 ? '0' : textIn.toFixed(3)
+      inner.style.transform = textIn < 0.998 ? `translate3d(0, ${((1 - textIn) * 12).toFixed(2)}px, 0)` : ''
+
+      // Once merged, show the single crisp outer border with zero internal seams.
+      if (mergeT >= 0.985) {
+        outer.style.visibility = 'visible'
+        bands.forEach((b) => {
+          b.style.visibility = 'hidden'
+        })
+        setRectBox(outer, 0.5, 0.5, w - 1, h - 1, 0, MORPH_COLORS.surface, 1, MORPH_COLORS.line, 1)
+        return
+      }
+
+      const outerFade = segProgress(mergeT, [0.82, 0.99], ease)
+      outer.style.visibility = outerFade > 0.01 ? 'visible' : 'hidden'
+      setRectBox(outer, 0.5, 0.5, w - 1, h - 1, 0, MORPH_COLORS.surface, outerFade, MORPH_COLORS.line, outerFade)
+
+      const sliceH = (h - 1) / 3
+      const barW = isDesktop ? Math.min(680, Math.round(w * 0.62)) : Math.round(w * 0.84)
+      const barH = isDesktop ? 38 : 30
+      const barGap = isDesktop ? 16 : 12
+      const totalBarsH = barH * 3 + barGap * 2
+      const barsTop = isDesktop ? 28 : 20
+
+      const fill = lerpColor(MORPH_COLORS.surface2, MORPH_COLORS.surface, mergeT)
+      const stroke = lerpColor(MORPH_COLORS.lineStrong, MORPH_COLORS.line, mergeT)
+      const rx = lerp(barH / 2, 0, mergeT)
+      const bandOp = 1 - outerFade
+
+      for (let i = 0; i < 3; i++) {
+        const b = bands[i]
+        b.style.visibility = bandOp > 0.005 ? 'visible' : 'hidden'
+        const srcY = barsTop + i * (barH + barGap)
+        const dstY = 0.5 + i * sliceH
+        const bw = lerp(barW, w - 1, mergeT)
+        const bh = lerp(barH, sliceH + 0.5, mergeT)
+        const bx = lerp((w - barW) / 2, 0.5, mergeT)
+        const by = lerp(Math.min(srcY, h - totalBarsH + i * (barH + barGap)), dstY, mergeT)
+        setRectBox(b, bx, by, bw, bh, rx, fill, bandOp, stroke, bandOp)
+      }
+    }
+
+    const stopObserve = observeSurface(card, svg, (nw, nh) => {
+      w = nw
+      h = nh
+      paint(lastP, window.innerWidth >= 1024)
+    })
+
+    const bind = (isDesktop) => {
+      const driver = createMorphDriver(
+        {
+          trigger: card,
+          start: isDesktop ? 'top 98%' : 'top 96%',
+          end: isDesktop ? 'top 74%' : 'top 78%',
+        },
+        (p) => paint(p, isDesktop),
+      )
+      return () => driver.destroy()
+    }
+
+    mm.add('(min-width: 1024px)', () => bind(true))
+    mm.add('(max-width: 1023.5px)', () => bind(false))
+
+    return () => {
+      mm.revert()
+      stopObserve()
+      inner.style.opacity = ''
+      inner.style.transform = ''
+    }
+  }, [animated])
+
   return (
     <article
       id={`project-${project.id}`}
+      ref={cardRef}
       data-stack-card
       data-morph-card={project.id}
-      className="group scroll-mt-28 border border-line bg-surface lg:sticky"
+      className={`group scroll-mt-28 lg:sticky ${
+        animated ? 'has-morph-svg' : 'border border-line bg-surface'
+      }`}
       style={{ top: `calc(6rem + ${index * 0.875}rem)` }}
     >
-      <div data-project-card-inner className="grid lg:grid-cols-12">
+      {animated && (
+        <svg ref={svgRef} aria-hidden="true" className="morph-svg-bg" fill="none">
+          <rect ref={outerRef} strokeWidth="1" />
+          {[0, 1, 2].map((i) => (
+            <rect
+              key={i}
+              ref={(el) => {
+                bandRefs.current[i] = el
+              }}
+              strokeWidth="1"
+              style={{ visibility: 'hidden' }}
+            />
+          ))}
+        </svg>
+      )}
+      <div ref={innerRef} data-project-card-inner className="morph-svg-content grid lg:grid-cols-12">
         <div className={`flex flex-col p-5 sm:p-7 lg:p-10 ${flagship ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-line pb-4">
             <span className="mono text-muted">

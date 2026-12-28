@@ -298,13 +298,29 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Morph stage hand-off: when the flat SVG morph shape owns a         */
-/* container's outline, hide only the element's background & border   */
-/* so layout geometry stays identical and no double border appears.   */
+/* Component-local morph surfaces: when a component mounts its        */
+/* pixel-matched SVG surface layer, its CSS fill/border yields to     */
+/* the SVG so there is never a flash, seam, or double outline.        */
 /* ------------------------------------------------------------------ */
-.morph-surface-off {
+.has-morph-svg {
+  position: relative;
+  border: 1px solid transparent;
   background-color: transparent !important;
   border-color: transparent !important;
+}
+.morph-svg-bg {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  max-width: none;
+  height: calc(100% + 2px);
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+.morph-svg-content {
+  position: relative;
+  z-index: 1;
 }
 
 /* Footer uncovered from beneath the last section (desktop, motion ok).
