@@ -47,3 +47,6 @@ next-env.d.ts
 # playwright MCP browser profile (local-only, recreated on each QA run)
 .playwright-mcp/
 .claude/
+
+# Local design references — never commit (redesign brief)
+references/

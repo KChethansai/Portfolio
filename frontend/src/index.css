@@ -1,60 +1,299 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wght@0,200..900;1,200..900&display=swap');
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
-/* Brier @font-face removed — verified unused (no font-brier class anywhere).
-   Type system is Mona Sans (sans) + Bungee (display) only. Font asset left
-   in place; re-add the declaration if Brier ever earns a role. */
-
+/* ------------------------------------------------------------------ */
+/* Type — self-hosted variable fonts (OFL), swap, preloaded.          */
+/* Bricolage Grotesque (headings) · Instrument Sans (body) ·          */
+/* JetBrains Mono (index labels/numbers only).                        */
+/* ------------------------------------------------------------------ */
 @font-face {
-  font-family: "Bungee";
-  src: url("/fonts/bungee-regular.ttf");
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-variable.woff2") format("woff2-variations");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/instrument-variable.woff2") format("woff2-variations");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
 }
 
-/* Design tokens — ported verbatim from the Lando Norris reference
-   (app/globals.css @theme). Acid-lime editorial system. */
+/* ------------------------------------------------------------------ */
+/* Palette — paper / ink / cobalt / grey. Cobalt is the only hue.    */
+/* ------------------------------------------------------------------ */
+:root {
+  --paper: #ffffff;
+  --ink: #000000;
+  --cobalt: #1f3fd1;
+  --grey: #e6e8ec;
+  --line: #e6e8ec;
+  --line-strong: #c6cbd4;
+  --surface: #f6f7f9;
+  --ink-muted: #565b64;
+  --ink-dim: #8b9099;
+  --radius: 0rem;
+}
+
 @theme {
-  --color-black: #0c0c0c;
-  --color-main-bg: #232224;
-  --color-white: #ffffff;
-  --color-beige: #b9bbad;
-  --color-default: #d2ff00;
-  --color-musgo: #282C20;
-  --font-sans: "Mona Sans", sans-serif;
-  --font-bungee: "Bungee", sans-serif;
+  --color-paper: var(--paper);
+  --color-background: var(--paper);
+  --color-ink: var(--ink);
+  --color-foreground: var(--ink);
+  --color-cobalt: var(--cobalt);
+  --color-acid: var(--cobalt);
+  --color-acid-soft: #7d92e4;
+  --color-grey: var(--grey);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-surface: var(--surface);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-dim: var(--ink-dim);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--paper);
+  --color-border: var(--line);
+
+  --font-display: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-sm: 0rem;
+  --radius-md: 0rem;
+  --radius-lg: 0rem;
+  --radius-xl: 0rem;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-::selection {
-  background: var(--color-default);
-  color: #000;
+/* ------------------------------------------------------------------ */
+/* Base                                                               */
+/* ------------------------------------------------------------------ */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    border-color: var(--line);
+  }
+
+  html {
+    background: var(--paper);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+    scroll-behavior: smooth;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  #root {
+    min-height: 100dvh;
+    background: var(--paper);
+    isolation: isolate;
+  }
+
+  ::selection {
+    background: var(--cobalt);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 3px;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  img,
+  svg,
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p {
+    margin: 0;
+  }
 }
 
-html,
-body {
-  margin: 0;
+/* ------------------------------------------------------------------ */
+/* Utilities                                                          */
+/* ------------------------------------------------------------------ */
+.shell {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 640;
+  letter-spacing: -0.025em;
+  line-height: 0.96;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 1.75rem;
+  height: 2px;
+  background: var(--cobalt);
+  flex: none;
+}
+
+.rule-cobalt {
+  height: 2px;
+  width: 100%;
+  background: var(--cobalt);
+}
+
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--line-strong);
+}
+
+.no-scroll {
+  overflow: hidden !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   padding: 0;
-  box-sizing: border-box;
-  overflow-x: hidden;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  background: var(--color-black);
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }
 
-button {
-  cursor: pointer;
-  outline: none;
-  border: none;
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 10000;
+  transform: translateY(-200%);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.65rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: transform 0.2s var(--ease-expo);
+}
+.skip-link:focus {
+  transform: translateY(0);
 }
 
-.menu-link {
-  will-change: transform;
+/* Footer dot strip — points echoing the hero field (CSS dots only). */
+.footer-dots {
+  height: 96px;
+  overflow: hidden;
+  position: relative;
+}
+.footer-dots__line {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 200%;
+  height: 64px;
+  transform: translateY(-50%);
+  background-image:
+    radial-gradient(circle, rgb(0 0 0 / 0.4) 1.5px, transparent 2px),
+    radial-gradient(circle, rgb(31 63 209 / 0.55) 1.2px, transparent 1.8px),
+    radial-gradient(circle, rgb(0 0 0 / 0.22) 1px, transparent 1.6px);
+  background-position: 0 8px, 24px 22px, 48px 14px;
+  background-size: 72px 38px, 110px 44px, 160px 52px;
+  animation: footer-dots-move 22s linear infinite;
+}
+@keyframes footer-dots-move {
+  from {
+    transform: translate3d(0, -50%, 0);
+  }
+  to {
+    transform: translate3d(-50%, -50%, 0);
+  }
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-default);
-  outline-offset: 2px;
-}
-
+/* ------------------------------------------------------------------ */
+/* Reduced motion — everything lands in its final state.              */
+/* ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -65,21 +304,9 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-}
-
-.wrap-x {
-  overflow-x: clip;
-}
-
-/* Field-system canvases fade in on chunk load so the 3D layer never pops
-   against already-painted content. Static fallback has no canvas to fade. */
-@keyframes field-in {
-  from {
-    opacity: 0;
+  .footer-dots__line {
+    animation: none !important;
   }
-}
-
-.field-canvas canvas {
-  animation: field-in 1.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
