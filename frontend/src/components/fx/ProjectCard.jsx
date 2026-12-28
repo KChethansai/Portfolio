@@ -158,7 +158,7 @@ export default function ProjectCard({ project, index, animated }) {
       const barH = isDesktop ? 38 : 30
       const barGap = isDesktop ? 16 : 12
       const totalBarsH = barH * 3 + barGap * 2
-      const barsTop = isDesktop ? 28 : 20
+      const barsTop = Math.max(12, (h - totalBarsH) / 2)
 
       const fill = lerpColor(MORPH_COLORS.surface2, MORPH_COLORS.surface, mergeT)
       const stroke = lerpColor(MORPH_COLORS.lineStrong, MORPH_COLORS.line, mergeT)
@@ -173,7 +173,7 @@ export default function ProjectCard({ project, index, animated }) {
         const bw = lerp(barW, w - 1, mergeT)
         const bh = lerp(barH, sliceH + 0.5, mergeT)
         const bx = lerp((w - barW) / 2, 0.5, mergeT)
-        const by = lerp(Math.min(srcY, h - totalBarsH + i * (barH + barGap)), dstY, mergeT)
+        const by = lerp(srcY, dstY, mergeT)
         setRectBox(b, bx, by, bw, bh, rx, fill, bandOp, stroke, bandOp)
       }
     }

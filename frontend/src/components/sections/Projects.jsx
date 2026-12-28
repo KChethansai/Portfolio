@@ -27,7 +27,7 @@ export default function Projects() {
             transformOrigin: '0px 0px',
             duration: DUR_LINE,
             ease: EASE,
-            scrollTrigger: { trigger: '[data-stack-card]', start: 'top 65%', once: true },
+            scrollTrigger: { trigger: '[data-stack-card]', start: 'top 78%', once: true },
           },
         )
       }
