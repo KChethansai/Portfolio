@@ -2,7 +2,7 @@
 import Header from '@/components/shell/Header'
 import Menu from '@/components/shell/Menu'
 import Hero from '@/components/sections/Hero'
-import ScrollStrip from '@/components/effects/ScrollStrip'
+import Marquee from '@/components/effects/Marquee'
 import About from '@/components/sections/About'
 import Experience from '@/components/sections/Experience'
 import Projects from '@/components/sections/Projects'
@@ -24,8 +24,8 @@ export default function App() {
 
       <main id="main-content" className="relative z-10 bg-paper text-ink">
         <Hero />
-        <ScrollStrip />
         <About />
+        <Marquee />
         <Projects />
         <Skills />
         <Certificates />
