@@ -218,7 +218,7 @@ export default function Projects() {
     <section id="projects" ref={rootRef} aria-labelledby="projects-heading" className="border-t border-line">
       <div className="shell section">
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
-          <SectionHeading eyebrow="02 / Projects" id="projects-heading" lines={['Selected', 'work.']} />
+          <SectionHeading id="projects-heading" lines={['Selected', 'work.']} />
           <p data-fade className="mono pb-2 text-muted">
             {projects.length} projects
           </p>

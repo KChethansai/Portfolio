@@ -53,8 +53,7 @@ export default function Contact() {
     <footer id="contact" ref={rootRef} aria-labelledby="contact-title" className="footer-reveal bg-bg">
       <div className="shell flex h-full flex-col justify-between py-10 md:py-12">
         <div>
-          <div data-fade className="flex items-start justify-between gap-6">
-            <p className="eyebrow">06 / Contact</p>
+          <div data-fade className="flex items-start justify-end gap-6">
             <button
               type="button"
               onClick={() => scrollToTop()}

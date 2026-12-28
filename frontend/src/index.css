@@ -223,25 +223,6 @@
   line-height: 1.4;
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.eyebrow::before {
-  content: "";
-  width: 1.75rem;
-  height: 1px;
-  background: var(--fg);
-  flex: none;
-}
-
 /* Masked line reveal: outer clips, inner translates (transform only). */
 .lm {
   display: block;

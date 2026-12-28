@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from '@/lib/gsap'
 import { scrollTo } from '@/lib/lenis'
-import { education, profile } from '@/lib/data'
+import { profile } from '@/lib/data'
 import { useReducedMotion } from '@/lib/performance'
 import { DUR_LINE, EASE } from '@/lib/motion'
 
@@ -37,13 +37,9 @@ export default function Hero() {
 
   return (
     <section id="top" ref={rootRef} aria-labelledby="hero-heading" className="relative">
-      <div className="shell flex min-h-[100svh] flex-col justify-between pt-28 pb-8 md:pt-32">
+      <div className="shell flex min-h-[100svh] flex-col justify-center pt-24 pb-10 md:pt-28">
         <div>
-          <p data-hero-fade className="eyebrow">
-            {profile.name} · {profile.location}
-          </p>
-
-          <h1 id="hero-heading" className="display t-display mt-6 max-w-[19ch] md:mt-8">
+          <h1 id="hero-heading" className="display t-display max-w-[19ch]">
             {LINES.map((line) => (
               <span key={line} className="lm">
                 <span data-line-inner className="li">
@@ -77,15 +73,6 @@ export default function Hero() {
               <span className="sr-only">(opens in a new tab)</span>
             </a>
           </div>
-        </div>
-
-        <div data-hero-fade className="mt-14 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-5">
-          <p className="mono text-muted">
-            {profile.degreeShort} · CGPA {education.cgpa}
-          </p>
-          <p className="mono text-muted" aria-hidden="true">
-            Scroll ↓
-          </p>
         </div>
       </div>
     </section>

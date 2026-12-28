@@ -43,7 +43,7 @@ export default function Certificates() {
   return (
     <section id="badges" ref={rootRef} aria-labelledby="badges-title" className="border-t border-line">
       <div className="shell section">
-        <SectionHeading eyebrow="04 / Badges" id="badges-title" lines={['Certificates']} />
+        <SectionHeading id="badges-title" lines={['Certificates']} />
 
         <ul data-fade className="mt-12 grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-2 md:mt-16 lg:grid-cols-3">
           {certifications.map((item, index) => (

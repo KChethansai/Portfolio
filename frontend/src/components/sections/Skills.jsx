@@ -22,7 +22,7 @@ export default function Skills() {
   return (
     <section id="skills" ref={rootRef} aria-labelledby="skills-title" className="border-t border-line">
       <div className="shell section">
-        <SectionHeading eyebrow="03 / Skills" id="skills-title" lines={['Skills']} />
+        <SectionHeading id="skills-title" lines={['Skills']} />
 
         <div className="mt-12 grid gap-x-10 gap-y-12 md:mt-16 md:grid-cols-2">
           {skillGroups.map((group) => (

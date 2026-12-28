@@ -38,7 +38,7 @@ export default function Experience() {
   return (
     <section id="experience" ref={rootRef} aria-labelledby="experience-heading" className="border-t border-line">
       <div className="shell section">
-        <SectionHeading eyebrow="05 / Experience" id="experience-heading" lines={['Experience']} />
+        <SectionHeading id="experience-heading" lines={['Experience']} />
 
         <div data-timeline className="relative mt-14 md:mt-20">
           {/* Rail: track + drawn progress (transform only). */}

@@ -44,7 +44,7 @@ export default function About() {
   return (
     <section id="about" ref={rootRef} aria-labelledby="about-title" className="border-t border-line">
       <div className="shell section">
-        <SectionHeading eyebrow="01 / About" id="about-title" lines={['About']} />
+        <SectionHeading id="about-title" lines={['About']} />
 
         <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-7">
