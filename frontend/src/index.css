@@ -74,16 +74,6 @@
   --color-primary-foreground: var(--bg);
   --color-border: var(--line);
 
-  /* Pass-2 migration aliases for not-yet-rewritten sections.
-     Removed once every component uses bg/fg/muted directly. */
-  --color-paper: var(--bg);
-  --color-ink: var(--fg);
-  --color-ink-muted: var(--muted);
-  --color-ink-dim: var(--muted);
-  --color-acid: var(--fg);
-  --color-acid-soft: var(--muted);
-  --color-cobalt: var(--fg);
-  --color-grey: var(--line);
 
   --font-display: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
   --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;

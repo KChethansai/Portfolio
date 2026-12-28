@@ -94,7 +94,7 @@ export default function Menu({ open, onClose }) {
       aria-label="Site menu"
       aria-hidden={!open}
       inert={!open}
-      className="fixed inset-0 z-[95] bg-background text-ink"
+      className="fixed inset-0 z-[95] bg-bg text-fg"
       style={{ clipPath: 'inset(0 0 100% 0)', pointerEvents: 'none' }}
     >
       <div ref={panelRef} className="shell flex h-full flex-col py-6 md:py-8">
@@ -106,7 +106,7 @@ export default function Menu({ open, onClose }) {
             className="group flex items-center gap-3 py-2"
             aria-label="Close menu"
           >
-            <span className="mono text-ink-dim transition-colors group-hover:text-acid">Close</span>
+            <span className="mono text-muted transition-colors group-hover:text-muted">Close</span>
             <span aria-hidden="true" className="relative block h-3 w-3">
               <span className="absolute left-0 top-1/2 h-px w-3 -rotate-45 bg-current" />
               <span className="absolute left-0 top-1/2 h-px w-3 rotate-45 bg-current" />
@@ -128,10 +128,10 @@ export default function Menu({ open, onClose }) {
                     }}
                     className="group flex items-baseline gap-4 py-1.5 md:gap-6"
                   >
-                    <span className="mono w-8 shrink-0 text-ink-dim transition-colors group-hover:text-acid">
+                    <span className="mono w-8 shrink-0 text-muted transition-colors group-hover:text-muted">
                       {item.index}
                     </span>
-                    <span className="display text-[clamp(2.5rem,7.2vw,6.5rem)] uppercase leading-[0.95] text-ink transition-colors duration-300 group-hover:text-acid">
+                    <span className="display text-[clamp(2.5rem,7.2vw,6.5rem)] uppercase leading-[0.95] text-fg transition-colors duration-300 group-hover:text-muted">
                       {item.label}
                     </span>
                   </a>
@@ -142,25 +142,25 @@ export default function Menu({ open, onClose }) {
 
           <div className="flex flex-col gap-8 lg:border-l lg:border-line lg:pl-10">
             <div data-menu-meta>
-              <p className="mono mb-2 text-ink-dim">Email</p>
+              <p className="mono mb-2 text-muted">Email</p>
               <a
                 href={`mailto:${profile.email}`}
-                className="font-display break-all text-xl tracking-tight text-ink transition-colors hover:text-acid md:text-2xl"
+                className="font-display break-all text-xl tracking-tight text-fg transition-colors hover:text-muted md:text-2xl"
               >
                 {profile.email}
               </a>
             </div>
             <div data-menu-meta>
-              <p className="mono mb-2 text-ink-dim">Phone</p>
+              <p className="mono mb-2 text-muted">Phone</p>
               <a
                 href={`tel:${profile.phone}`}
-                className="font-display text-xl tracking-tight text-ink transition-colors hover:text-acid md:text-2xl"
+                className="font-display text-xl tracking-tight text-fg transition-colors hover:text-muted md:text-2xl"
               >
                 {profile.phoneDisplay}
               </a>
             </div>
             <div data-menu-meta>
-              <p className="mono mb-3 text-ink-dim">Elsewhere</p>
+              <p className="mono mb-3 text-muted">Elsewhere</p>
               <ul className="flex flex-col gap-2">
                 {socials.map((s) => (
                   <li key={s.label}>
@@ -170,16 +170,16 @@ export default function Menu({ open, onClose }) {
                       rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                       className="group inline-flex items-baseline gap-3"
                     >
-                      <span className="font-display text-lg text-ink transition-colors group-hover:text-acid md:text-xl">
+                      <span className="font-display text-lg text-fg transition-colors group-hover:text-muted md:text-xl">
                         {s.label}
                       </span>
-                      <span className="mono text-ink-dim">{s.handle}</span>
+                      <span className="mono text-muted">{s.handle}</span>
                     </a>
                   </li>
                 ))}
               </ul>
             </div>
-            <p data-menu-meta className="mono mt-auto text-ink-dim">
+            <p data-menu-meta className="mono mt-auto text-muted">
               {profile.location}
               <br />
               {profile.degreeShort}
@@ -188,8 +188,8 @@ export default function Menu({ open, onClose }) {
         </div>
 
         <div className="flex items-center justify-between border-t border-line pt-4" data-menu-meta>
-          <span className="mono text-ink-dim">Portfolio / 2026</span>
-          <span className="mono text-ink-dim">Hyderabad, India</span>
+          <span className="mono text-muted">Portfolio / 2026</span>
+          <span className="mono text-muted">Hyderabad, India</span>
         </div>
       </div>
     </div>
