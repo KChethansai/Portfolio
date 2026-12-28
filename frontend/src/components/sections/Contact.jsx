@@ -18,22 +18,20 @@ const details = [
 function FooterLink({ href, children, label }) {
   const newTab = opensNewTab(href)
   return (
-    <li>
-      <a
-        href={href}
-        {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-        aria-label={label}
-        className="link-line inline-flex items-baseline gap-1.5 text-fg"
-      >
-        {children}
-        {newTab && (
-          <span aria-hidden="true" className="text-xs text-muted">
-            ↗
-          </span>
-        )}
-        {newTab && <span className="sr-only"> (opens in a new tab)</span>}
-      </a>
-    </li>
+    <a
+      href={href}
+      {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      aria-label={label}
+      className="link-line inline-flex items-baseline gap-1.5 text-fg"
+    >
+      {children}
+      {newTab && (
+        <span aria-hidden="true" className="text-xs text-muted">
+          ↗
+        </span>
+      )}
+      {newTab && <span className="sr-only"> (opens in a new tab)</span>}
+    </a>
   )
 }
 
@@ -103,9 +101,11 @@ export default function Contact() {
             <p className="mono text-muted">Elsewhere</p>
             <ul className="mt-4 space-y-2.5">
               {socials.map((social) => (
-                <FooterLink key={social.label} href={social.href} label={`${social.label}: ${social.handle}`}>
-                  {social.label}
-                </FooterLink>
+                <li key={social.label}>
+                  <FooterLink href={social.href} label={`${social.label}: ${social.handle}`}>
+                    {social.label}
+                  </FooterLink>
+                </li>
               ))}
             </ul>
           </nav>
