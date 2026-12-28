@@ -30,7 +30,7 @@ export function initLenis() {
 
   lenis = new Lenis({
     autoRaf: false,
-    lerp: 0.1,
+    lerp: 0.11,
     smoothWheel: true,
     syncTouch: false,
     wheelMultiplier: 1,
