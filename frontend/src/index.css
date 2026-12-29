@@ -347,6 +347,10 @@
   animation: scroll-cue-drift 1.6s ease-in-out infinite;
   will-change: transform, opacity;
 }
+/* Cue hidden past 40px of scroll: don't burn the loop offscreen. */
+[data-scroll-cue][data-cue-visible='false'] .scroll-cue-chevron {
+  animation-play-state: paused;
+}
 @keyframes scroll-cue-drift {
   0% {
     transform: translateY(-3px);
@@ -367,9 +371,18 @@
 /* Project visuals: Kanvora board card travelling between columns, and
    MediCheck candidate bars filling to their illustrative lengths.
    Transform/opacity only; reduced motion leaves final states (below). */
+/* Project visuals are visibility-gated (Projects.jsx IntersectionObserver
+   + stack-coverage toggle): paused offscreen/covered, running only
+   under .project-visual-active. Pausing freezes phase, so re-entry
+   resumes deterministically. Reduced motion forces final states below. */
 .kanvora-moving-card {
   animation: kanvora-card-move 4.8s ease-in-out infinite;
+  animation-play-state: paused;
   will-change: transform, opacity;
+}
+.project-visual-active .kanvora-moving-card,
+.project-visual-active .medicheck-fill {
+  animation-play-state: running;
 }
 @keyframes kanvora-card-move {
   0%,
@@ -403,6 +416,7 @@
 .medicheck-fill {
   transform-origin: left center;
   animation: medicheck-fill 3.2s ease-in-out infinite;
+  animation-play-state: paused;
   will-change: transform, opacity;
 }
 @keyframes medicheck-fill {

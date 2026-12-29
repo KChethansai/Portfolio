@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from '@/lib/gsap'
-import { scrollTo } from '@/lib/lenis'
+import { navigateTo } from '@/lib/lenis'
+import { clearMorphEntries, setMorphEntries } from '@/lib/morph-registry'
 import { facts, profile } from '@/lib/data'
 import { createMorphRenderer } from '@/components/morph/renderer'
 import { COMPONENTS } from '@/components/morph/components'
@@ -91,12 +92,8 @@ export default function CleanMorphStage({ onFallback }) {
     let W = 0
     let H = 0
     let dpr = 1
-    let sm = null
-    let lastSySeen = -1
-    let lastSyT = performance.now()
-    let snapTarget = null
-    let last = performance.now()
     let lost = false
+    let disposed = false
     let liveTracked = -1
     let shellsOn = false
     let lastOpacity = -1
@@ -190,6 +187,7 @@ export default function CleanMorphStage({ onFallback }) {
     }
 
     const measure = () => {
+      if (disposed || lost) return
       W = text.clientWidth || window.innerWidth
       H = text.clientHeight || window.innerHeight
       dpr = Math.min(window.devicePixelRatio || 1, 1.5)
@@ -270,21 +268,44 @@ export default function CleanMorphStage({ onFallback }) {
       const bottomOf = (el) => topOf(el) + (el ? el.offsetHeight : 0)
       const firstOf = (sel) => document.querySelector(sel)
       const lastOf = (sel) => [...document.querySelectorAll(sel)].pop()
-      const seq = (start, len, prevEnd) => {
-        const gap = prevEnd < 0 ? 1 : H * 0.12
-        const s = Math.max(start, prevEnd + gap)
-        return { start: s, len, end: s + len }
+      // Seam construction from ideal geometry. Constraints are applied
+      // BEFORE the duration is derived, in priority order:
+      //   1. no overlap — start clears the previous seam's end (+gap),
+      //   2. exact landing — end stays at the geometry-derived position,
+      //   3. minimum travel — a seam is never compressed toward 1px.
+      // Reclaiming length moves the start earlier (shrinking the gap,
+      // floor 40px) before ever moving the end past its landing; the
+      // end moves only when every other option is exhausted, and never
+      // past capEnd (heading clearance / maxScroll).
+      const MIN_GAP = 40
+      const SEAM_GAP = H * 0.12
+      const MIN_SEAM = Math.max(200, H * 0.3)
+      const seq = (idealStart, idealEnd, prevEnd, capEnd = Infinity) => {
+        let start = idealStart
+        let end = Math.min(idealEnd, capEnd)
+        if (prevEnd >= 0) start = Math.max(start, prevEnd + SEAM_GAP)
+        if (end - start < MIN_SEAM) {
+          const earliest = prevEnd >= 0 ? prevEnd + MIN_GAP : 0
+          start = Math.max(earliest, end - MIN_SEAM)
+          if (end - start < MIN_SEAM) {
+            end = Math.min(capEnd, start + MIN_SEAM)
+            if (end - start < MIN_SEAM) start = Math.max(earliest, end - MIN_SEAM)
+          }
+        }
+        if (end <= start) end = start + 1
+        return { start, len: end - start, end }
       }
       const flow = (nextEl, offsetH, prevEnd) =>
-        seq(topOf(nextEl) - H * offsetH, H * (offsetH - 0.3), prevEnd)
+        seq(topOf(nextEl) - H * offsetH, topOf(nextEl) - H * 0.3, prevEnd)
       const timed = (outBottomDoc, inTopDoc, headingEl, prevEnd) => {
         const start = outBottomDoc - H * 0.45
-        const endV = Math.min(inTopDoc - H * 0.3, headingEl ? topOf(headingEl) - 95 : Infinity)
-        return seq(start, Math.max(1, endV - start), prevEnd)
+        const cap = Math.min(headingEl ? topOf(headingEl) - 95 : Infinity, maxScroll)
+        const endV = Math.min(inTopDoc - H * 0.3, cap)
+        return seq(start, endV, prevEnd, cap)
       }
       const projectsSec = document.getElementById('projects')
       let prevEnd = -1
-      const eAbout = seq(H * 0.3, H * 0.5, prevEnd)
+      const eAbout = seq(H * 0.3, H * 0.8, prevEnd)
       prevEnd = eAbout.end
       // About->Work (Fix 4): 0.5H travel like Hero->About (top-0.8H to
       // top-0.3H). Its outgoing box is sticky (no travelling bottom), so
@@ -316,6 +337,31 @@ export default function CleanMorphStage({ onFallback }) {
       COMPONENTS[5].entry = eCerts
       COMPONENTS[6].entry = eContact
 
+      // Register seam ends + landing positions for the central
+      // navigator, computed from the same geometry (never re-derived
+      // there). Section landings keep the established reading position
+      // (heading clear of the fixed header) but are guaranteed at or
+      // past the seam end, so navigation can never strand a half-morph.
+      const sectionLanding = (sec, entry, firstCardSel) => {
+        if (!sec) return entry.end + 6
+        const secTop = topOf(sec)
+        const card = firstCardSel ? sec.querySelector(firstCardSel) : null
+        const heading = sec.querySelector('h2')
+        if (!card) return Math.max(entry.end + 6, secTop - 72)
+        const cardOff = topOf(card) - secTop
+        const headOff = heading ? topOf(heading) - secTop : cardOff
+        const reading = Math.max(Math.min(cardOff - H * 0.3, headOff - 95), headOff - 120) + 6
+        return Math.max(entry.end + 6, secTop + reading)
+      }
+      setMorphEntries({
+        about: { ...eAbout, landing: eAbout.end + H * 0.06 },
+        projects: { ...eWork, landing: Math.max(eWork.end + 6, topOf(projectsSec) - 72) },
+        experience: { ...eExp, landing: sectionLanding(expSec, eExp, '[data-timeline] article') },
+        skills: { ...eSkills, landing: sectionLanding(skillsSec, eSkills, '[data-skill-group]') },
+        badges: { ...eCerts, landing: sectionLanding(certsSec, eCerts, '[data-cert-tile]') },
+        contact: { ...eContact, landing: maxScroll },
+      })
+
       const aboutAnchor = anchorRefs.current[1]
       if (aboutAnchor) aboutAnchor.style.top = `${Math.round(eAbout.end + H * 0.06)}px`
     }
@@ -342,38 +388,21 @@ export default function CleanMorphStage({ onFallback }) {
 
     const tick = () => {
       if (lost) return
-      const now = performance.now()
-      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000))
-      last = now
       const sy = window.scrollY || window.pageYOffset || 0
 
       // One global progress: integer part = component, fraction = seam.
+      // Progress is a pure function of the actual scroll position — no
+      // smoothing lag, no scroll-stop snap. Pausing freezes the morph
+      // exactly where it is, reversing scrolls it back along the same
+      // path, and integer progress lands exactly on a resting state
+      // (canvas hidden, real cards shown). Lenis already smooths the
+      // scroll position itself, so direct mapping stays jitter-free.
       let goal = 0
       for (let n = 1; n < COMPONENTS.length; n++) {
         const e = COMPONENTS[n].entry
         if (e) goal += clamp((sy - e.start) / e.len)
       }
-      // Scroll-stop snap: progress is scroll-linked, so stopping inside a
-      // seam would otherwise freeze a half-morph on screen forever. When
-      // the scroll position has not changed for 50ms and the goal is
-      // fractional, ease visually to the nearer end of that seam (page
-      // does not move) and latch there until scrolling resumes.
-      // 50ms detection + exp(-22dt) settle from 0.5 to <0.002 is ~300ms.
-      if (sy !== lastSySeen) {
-        lastSySeen = sy
-        lastSyT = now
-        snapTarget = null
-      }
-      if (snapTarget === null && Math.abs(goal - Math.round(goal)) > 0.001 && now - lastSyT > 50) {
-        snapTarget = Math.round(goal)
-      }
-      const effGoal = snapTarget !== null ? snapTarget : goal
-      const k = snapTarget !== null ? 22 : 14
-      sm = sm === null ? goal : sm + (effGoal - sm) * (1 - Math.exp(-k * dt))
-      // Snap mode settles exact at <1% remaining (last 1% of travel is
-      // sub-pixel at the destination rects); normal tracking keeps 0.2%.
-      const settleEps = snapTarget !== null ? 0.01 : 0.002
-      if (Math.abs(effGoal - sm) < settleEps) sm = effGoal
+      const sm = Math.min(COMPONENTS.length - 1, goal)
 
       const i = Math.min(COMPONENTS.length - 2, Math.floor(sm))
       const t = sm - i
@@ -528,6 +557,8 @@ export default function CleanMorphStage({ onFallback }) {
     cv.addEventListener('webglcontextlost', onContextLost)
 
     return () => {
+      disposed = true
+      clearMorphEntries()
       gsap.ticker.remove(tick)
       window.removeEventListener('pointermove', onPointerMove)
       document.removeEventListener('pointerleave', onPointerLeave)
@@ -552,7 +583,11 @@ export default function CleanMorphStage({ onFallback }) {
       })
       cv.style.opacity = ''
       cv.style.visibility = ''
-      renderer.dispose()
+      try {
+        renderer.dispose()
+      } catch {
+        // Context may already be lost; disposal must never throw.
+      }
     }
   }, [])
 
@@ -562,12 +597,12 @@ export default function CleanMorphStage({ onFallback }) {
 
   const go = (e, href) => {
     e.preventDefault()
-    scrollTo(href)
+    navigateTo(href)
   }
 
   return (
     <div ref={trackRef} id="cm-track" className="relative h-[300vh] w-full bg-bg">
-      {/* Resting menu anchors — lenis scrollTo uses offset 0 for data-morph-anchor */}
+      {/* Resting menu anchors — navigateTo resolves data-morph-anchor to its doc top */}
       <div ref={(el) => { anchorRefs.current[0] = el }} id="top" data-morph-anchor aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-px" />
       <div ref={(el) => { anchorRefs.current[1] = el }} id="about" data-morph-anchor aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-px" />
 

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { gsap } from '@/lib/gsap'
 import { scrollState } from '@/lib/scroll-state'
 import { useReducedMotion } from '@/lib/performance'
+import { createMarqueeState, marqueeStep } from '@/lib/marquee-motion'
 
 // Words already used on the previous hero — no invented claims.
 const WORDS = [
@@ -25,32 +26,20 @@ export default function Marquee() {
     const row = rowRef.current
     if (!row || reduced) return
 
-    let x = 0
-    let dir = 1
-    let copyW = row.scrollWidth / 2 || 1
+    const state = createMarqueeState(row.scrollWidth / 2 || 1)
 
     const measure = () => {
-      copyW = row.scrollWidth / 2 || 1
+      state.copyW = row.scrollWidth / 2 || 1
     }
     measure()
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
     ro?.observe(row)
 
-    const tick = () => {
-      const vel = Math.abs(scrollState.velocity)
-      if (vel > 0.4) {
-        // Ease direction toward the scroll direction while scrolling.
-        dir += (scrollState.direction - dir) * 0.055
-      } else {
-        dir += (1 - dir) * 0.02
-      }
-      const speed = 0.65 + Math.min(vel * 1.15, 8)
-      x -= speed * dir
-      if (copyW > 0) {
-        while (x <= -copyW) x += copyW
-        while (x > 0) x -= copyW
-      }
-      row.style.transform = `translate3d(${x}px, 0, 0)`
+    // Delta-time step (see lib/marquee-motion.js): identical movement
+    // at 60/120/144Hz, smoothed direction and stop deceleration.
+    const tick = (_time, deltaMs) => {
+      marqueeStep(state, scrollState, deltaMs)
+      row.style.transform = `translate3d(${state.x}px, 0, 0)`
     }
 
     gsap.ticker.add(tick)

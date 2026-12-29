@@ -1,4 +1,5 @@
 ﻿import { useCallback, useEffect, useState } from 'react'
+import { ScrollTrigger } from '@/lib/gsap'
 import Header from '@/components/shell/Header'
 import Menu from '@/components/shell/Menu'
 import Preloader from '@/components/shell/Preloader'
@@ -14,14 +15,18 @@ import Contact from '@/components/sections/Contact'
 
 const DESKTOP_MORPH_MQ = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)'
 
+let webgl2Cache = null
+
 function hasWebGL2() {
   if (typeof window === 'undefined') return false
+  if (webgl2Cache !== null) return webgl2Cache
   try {
     const cv = document.createElement('canvas')
-    return Boolean(cv.getContext('webgl2'))
+    webgl2Cache = Boolean(cv.getContext('webgl2'))
   } catch {
-    return false
+    webgl2Cache = false
   }
+  return webgl2Cache
 }
 
 function useDesktopMorph() {
@@ -32,7 +37,12 @@ function useDesktopMorph() {
 
   useEffect(() => {
     const mq = window.matchMedia(DESKTOP_MORPH_MQ)
-    const onChange = () => setEligible(mq.matches && hasWebGL2())
+    const onChange = () => {
+      setEligible(mq.matches && hasWebGL2())
+      // Leaving desktop-morph eligibility resets a previous context
+      // loss so returning to desktop retries WebGL2 cleanly.
+      if (!mq.matches) setLost(false)
+    }
     onChange()
     mq.addEventListener('change', onChange)
     return () => mq.removeEventListener('change', onChange)
@@ -45,6 +55,21 @@ function useDesktopMorph() {
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { active: morphActive, onFallback } = useDesktopMorph()
+
+  // Layout switches (morph <-> static fallback) change document height
+  // drastically and remount Hero/About; refresh ScrollTrigger after
+  // paint so no stale triggers or measurements survive the switch.
+  useEffect(() => {
+    let raf = 0
+    let raf2 = 0
+    raf = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => ScrollTrigger.refresh())
+    })
+    return () => {
+      cancelAnimationFrame(raf)
+      cancelAnimationFrame(raf2)
+    }
+  }, [morphActive])
 
   return (
     <>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { scrollToTop } from '@/lib/lenis'
+import { navigateToTop } from '@/lib/lenis'
 import { profile } from '@/lib/data'
 
 export default function Header({ onMenu, menuOpen = false }) {
@@ -31,7 +31,7 @@ export default function Header({ onMenu, menuOpen = false }) {
       <div className="shell flex h-[72px] items-center justify-between md:h-20">
         <button
           type="button"
-          onClick={scrollToTop}
+          onClick={() => navigateToTop()}
           className="link-line display text-lg tracking-tight text-fg md:text-xl"
           aria-label={`${profile.name} — back to top`}
         >

@@ -18,10 +18,17 @@ export function setScroll(velocity, direction, scroll, limit) {
   scrollState.progress = limit > 0 ? scroll / limit : 0
 }
 
+let lastNativeY = null
+
 export function setNativeScroll() {
   if (typeof window === 'undefined') return
   const limit = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-  setScroll(0, 1, window.scrollY, limit)
+  const y = window.scrollY
+  // Direction/velocity from position delta so native (reduced-motion)
+  // scrolling reports the same state shape Lenis writes.
+  const delta = lastNativeY === null ? 0 : y - lastNativeY
+  lastNativeY = y
+  setScroll(delta, delta < 0 ? -1 : 1, y, limit)
 }
 
 export function isScrolling() {

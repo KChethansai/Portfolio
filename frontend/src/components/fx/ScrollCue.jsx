@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { scrollTo } from '@/lib/lenis'
+import { navigateTo } from '@/lib/lenis'
 
 const PRELOADER_KEY = 'portfolio_preloader_done'
 
@@ -68,8 +68,9 @@ export default function ScrollCue({ className = '' }) {
       ref={btnRef}
       type="button"
       data-scroll-cue
+      data-cue-visible={visible}
       aria-label="Scroll down to the About section"
-      onClick={() => scrollTo('#about')}
+      onClick={() => navigateTo('#about')}
       className={`group flex flex-col items-center gap-1.5 px-3 py-2 text-muted transition-opacity duration-300 ${visible ? 'opacity-100' : 'pointer-events-none opacity-0'} ${className}`}
     >
       <span className="mono">Scroll down</span>

@@ -318,36 +318,46 @@ export default function Projects({ morphLead = false } = {}) {
     // Effect 4: desktop pinned stack — each card rises from below and slides
     // over the previous one, which moves up, scales back slightly and dims.
     // Dim ONLY inner content so card backgrounds stay 100% opaque (zero bleed).
+    // One scrubbed timeline per pair drives outgoing transform AND dimming
+    // together. The end is derived from the incoming card's ACTUAL sticky
+    // top (re-evaluated on refresh), not a fixed 220px: the incoming card
+    // sticks at calc(5.25rem + i*0.75rem), so the outgoing card finishes
+    // moving/dimming exactly when the incoming one lands on its stack
+    // offset — no dead scroll after a premature finish, no index drift.
+    // Dimming starts 35% into the travel so the outgoing card is not
+    // faded while the incoming card is still entering the viewport.
     const mm = gsap.matchMedia()
     mm.add('(min-width: 1024px)', () => {
       const cards = gsap.utils.toArray('[data-stack-card]', root)
+      const stickyTopOf = (el, idx) => {
+        const v = parseFloat(window.getComputedStyle(el).top)
+        return Number.isFinite(v) ? v : 84 + idx * 12
+      }
       cards.forEach((card, i) => {
         const next = cards[i + 1]
         if (!next) return
         const inner = card.querySelector('[data-stack-inner]')
-        gsap.to(card, {
-          y: -8,
-          scale: 0.97,
+        const tl = gsap.timeline({
           ease: 'none',
           scrollTrigger: {
             trigger: next,
             start: 'top bottom',
-            end: 'top top+=220',
+            end: () => `top top+=${stickyTopOf(next, i + 1)}`,
             scrub: true,
+            onUpdate: (self) => {
+              // Once the incoming card covers this one, its (CSS)
+              // visual animations are paused again — see the
+              // IntersectionObserver effect below for the base rule.
+              // The rect check keeps this from marking below-fold
+              // cards (progress 0) active before the observer sees them.
+              const r = card.getBoundingClientRect()
+              const inView = r.bottom > 0 && r.top < window.innerHeight
+              card.classList.toggle('project-visual-active', inView && self.progress < 0.92)
+            },
           },
         })
-        if (inner) {
-          gsap.to(inner, {
-            opacity: 0.62,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: next,
-              start: 'top bottom',
-              end: 'top top+=220',
-              scrub: true,
-            },
-          })
-        }
+        tl.to(card, { y: -8, scale: 0.97, duration: 1 }, 0)
+        if (inner) tl.to(inner, { opacity: 0.62, duration: 0.65 }, 0.35)
       })
     })
 
@@ -356,6 +366,31 @@ export default function Projects({ morphLead = false } = {}) {
       ctx.revert()
     }
   }, [reduced])
+
+  // Visibility-gate the CSS project visuals (Kanvora travelling card,
+  // MediCheck fills): index.css pauses them by default and only runs
+  // them under .project-visual-active. CSS animation-play-state
+  // freezes/resumes in phase, so re-entry resumes deterministically
+  // where it paused. Reduced motion disables the animations in CSS.
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const cards = [...root.querySelectorAll('[data-stack-card]')]
+    if (typeof IntersectionObserver === 'undefined') {
+      cards.forEach((c) => c.classList.add('project-visual-active'))
+      return
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          entry.target.classList.toggle('project-visual-active', entry.isIntersecting)
+        })
+      },
+      { threshold: 0.08 },
+    )
+    cards.forEach((c) => observer.observe(c))
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <section

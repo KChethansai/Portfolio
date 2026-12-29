@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from '@/lib/gsap'
-import { scrollTo } from '@/lib/lenis'
+import { navigateTo } from '@/lib/lenis'
 import { profile } from '@/lib/data'
 import { useReducedMotion } from '@/lib/performance'
 import { DUR_FADE, DUR_LINE, EASE } from '@/lib/motion'
@@ -35,7 +35,7 @@ export default function Hero() {
 
   const go = (e, href) => {
     e.preventDefault()
-    scrollTo(href)
+    navigateTo(href)
   }
 
   return (

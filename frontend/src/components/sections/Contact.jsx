@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from '@/lib/gsap'
 import { useReducedMotion } from '@/lib/performance'
-import { scrollToTop } from '@/lib/lenis'
+import { navigateTo, navigateToTop } from '@/lib/lenis'
 import { revealFades, revealLines } from '@/lib/motion'
 import { nav, profile, socials } from '@/lib/data'
 
@@ -42,9 +42,34 @@ export default function Contact() {
   useEffect(() => {
     const root = rootRef.current
     if (!root || reduced) return
+    // On desktop the footer is position:fixed behind the page, so its
+    // elements' viewport positions never move with scroll — a normal
+    // 'top 85%' trigger is already satisfied at load and the reveal
+    // would finish while the page still covers the footer. Instead,
+    // trigger at the absolute scroll position where the page's bottom
+    // edge uncovers the element's (fixed) viewport line, 80px early so
+    // the 0.28s reveal is underway as the content peeks into view.
+    // In-flow (mobile/tablet/reduced layout) the element trigger is
+    // correct. Evaluated on every ScrollTrigger.refresh, so resizing
+    // across the breakpoint keeps the right rule.
+    const startFor = (el) => {
+      const fixedFooter = window.matchMedia(
+        '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+      ).matches
+      if (!fixedFooter) return 'top 85%'
+      const wrap = document.querySelector('.has-footer-reveal')
+      if (!wrap) return 'top 85%'
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      )
+      const wrapBottomDoc = wrap.getBoundingClientRect().bottom + window.scrollY
+      const elTop = el.getBoundingClientRect().top
+      return Math.min(maxScroll, Math.max(0, wrapBottomDoc - elTop - 80))
+    }
     const ctx = gsap.context(() => {
-      revealLines(root)
-      revealFades(root)
+      revealLines(root, { start: startFor })
+      revealFades(root, { start: startFor })
     }, root)
     return () => ctx.revert()
   }, [reduced])
@@ -66,7 +91,7 @@ export default function Contact() {
             </a>
             <button
               type="button"
-              onClick={() => scrollToTop()}
+              onClick={() => navigateToTop()}
               className="link-line mono group inline-flex items-center gap-2 text-muted hover:text-fg"
             >
               Back to top
@@ -121,7 +146,14 @@ export default function Contact() {
             <ul className="space-y-2.5">
               {nav.map((item) => (
                 <li key={item.href}>
-                  <a href={item.href} className="link-line text-fg">
+                  <a
+                    href={item.href}
+                    className="link-line text-fg"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      navigateTo(item.href)
+                    }}
+                  >
                     {item.label}
                   </a>
                 </li>
