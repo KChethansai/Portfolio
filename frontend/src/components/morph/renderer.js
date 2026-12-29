@@ -11,10 +11,37 @@ uniform vec2 uR;uniform float uDpr,uM,uS;uniform vec4 uB[8];uniform float uRad[8
 out vec4 o;
 float box(vec2 p,vec4 b,float r){vec2 q=abs(p-b.xy)-b.zw+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+float seg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h);}
+float snow(vec2 p,float r){
+ float d=1e5;
+ for(int k=0;k<3;k++){
+  float a=float(k)*1.0472;
+  vec2 dir=vec2(cos(a),sin(a));
+  d=min(d,seg(p,-dir*r,dir*r));
+ }
+ for(int k=0;k<6;k++){
+  float a=float(k)*1.0472;
+  vec2 dir=vec2(cos(a),sin(a));
+  vec2 perp=vec2(-dir.y,dir.x);
+  vec2 c=dir*r*.55;
+  d=min(d,seg(p,c,c+(dir*.5+perp*.3)*r*.5));
+  d=min(d,seg(p,c,c+(dir*.5-perp*.3)*r*.5));
+  vec2 c2=dir*r*.8;
+  d=min(d,seg(p,c2,c2+(dir*.4+perp*.22)*r*.35));
+  d=min(d,seg(p,c2,c2+(dir*.4-perp*.22)*r*.35));
+ }
+ return d-r*.13;
+}
+float snowD(vec2 p,int i){
+ vec2 q=p-uD[i].xy;
+ float ra=uS*2.2+float(i)*1.7;
+ float c=cos(ra),s=sin(ra);
+ return snow(vec2(c*q.x-s*q.y,s*q.x+c*q.y),uD[i].z);
+}
 float map(vec2 p){
  float k=.01+uM*uK,d=1e5;
  for(int i=0;i<8;i++)d=smin(d,box(p,uB[i],uRad[i]),k);
- for(int i=0;i<12;i++)if(uD[i].z>.5)d=smin(d,length(p-uD[i].xy)-uD[i].z,k*.6+.01);
+ for(int i=0;i<12;i++)if(uD[i].z>.5&&length(p-uD[i].xy)<uD[i].z*1.5+.6)d=smin(d,snowD(p,i),k*.6+.01);
  return d;
 }
 void main(){
@@ -35,6 +62,9 @@ void main(){
  float lit=pow(max(dot(g,sun),0.),3.)+.5*pow(max(dot(-g,sun),0.),3.);
  vec3 spec=.5+.5*cos(6.2831*(vec3(0.,.33,.67)+(p.x+p.y)/700.+uS));
  col+=(1.-smoothstep(0.,1.3,abs(d+1.)))*(.05+.22*lit+.25*spot+uM*.35*spec);
+ float snowA=0.;
+ for(int i=0;i<12;i++)if(uD[i].z>.5&&length(p-uD[i].xy)<uD[i].z*1.5+.6)snowA=max(snowA,clamp(.5-snowD(p,i),0.,1.));
+ col=mix(col,vec3(.93,.95,.98),snowA*clamp(uM*1.3+.2,0.,1.));
  float ring=1.-smoothstep(.2,1.4,abs(mod(d-uS*96.,24.)-12.));
  vec3 bg=vec3(.0706)+step(3.,d)*ring*exp(-max(d,0.)/80.)*uM*.11+exp(-max(d,0.)/30.)*uM*.03;
  float shapeA=clamp(.5-d,0.,1.);

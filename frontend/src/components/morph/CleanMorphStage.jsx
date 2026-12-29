@@ -311,6 +311,16 @@ export default function CleanMorphStage({ onFallback }) {
           A.cards.forEach(touch)
           Z.cards.forEach(touch)
         }
+        // Hide non-involved Stack cards while a seam touches the Stack:
+        // a transparent source/dest card would otherwise reveal the stuck
+        // cards beneath it as a ghost overlap.
+        const work = COMPONENTS[2]
+        if (work?.cards) {
+          const involved = live ? new Set([...pick(A, 'out'), ...pick(Z, 'in')]) : null
+          work.cards.forEach((el) => {
+            el.style.visibility = involved && !involved.has(el) ? 'hidden' : ''
+          })
+        }
       }
       if (live) {
         ;[A, Z].forEach((c, side) => {
@@ -386,7 +396,7 @@ export default function CleanMorphStage({ onFallback }) {
       }
       for (let j = 0; j < 12; j++) {
         const g = (j / 12) * 6.283 + (i % 2 ? -1 : 1) * ease(t) * 1.1
-        D.set([W / 2 + Math.cos(g) * M * W * 0.26, H / 2 + Math.sin(g) * M * H * 0.24, M * (j % 2 ? 3 : 6)], j * 3)
+        D.set([W / 2 + Math.cos(g) * M * W * 0.26, H / 2 + Math.sin(g) * M * H * 0.24, M * (j % 2 ? 5 : 9)], j * 3)
       }
       renderer.draw({ M, S: t, K: Z.k, BgA: Z.id === 'contact' ? 1 : 0, B, Rad, D, P: ptr })
     }
@@ -434,6 +444,9 @@ export default function CleanMorphStage({ onFallback }) {
         b.style.pointerEvents = ''
         b.removeAttribute('inert')
         b.removeAttribute('aria-hidden')
+      })
+      COMPONENTS[2].cards?.forEach((el) => {
+        el.style.visibility = ''
       })
       cv.style.opacity = ''
       cv.style.visibility = ''
