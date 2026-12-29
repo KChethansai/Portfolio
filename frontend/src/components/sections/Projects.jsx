@@ -155,7 +155,7 @@ function ProjectCard({ project, index, animated }) {
   )
 }
 
-export default function Projects({ detailsOnly = false } = {}) {
+export default function Projects() {
   const reduced = useReducedMotion()
   const rootRef = useRef(null)
 
@@ -208,15 +208,10 @@ export default function Projects({ detailsOnly = false } = {}) {
   }, [reduced])
 
   return (
-    <section
-      id={detailsOnly ? 'project-details' : 'projects'}
-      ref={rootRef}
-      aria-labelledby="projects-heading"
-      className="border-t border-line"
-    >
+    <section id="projects" ref={rootRef} aria-labelledby="projects-heading" className="border-t border-line">
       <div className="shell section">
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
-          <SectionHeading id="projects-heading" lines={detailsOnly ? ['Project', 'details.'] : ['Selected', 'work.']} />
+          <SectionHeading id="projects-heading" lines={['Selected', 'work.']} />
         </div>
 
         <div className="mt-10 flex flex-col gap-6 lg:gap-[14vh]">

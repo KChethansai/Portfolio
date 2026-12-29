@@ -298,27 +298,45 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Persistent 4-plate goo morph stage (desktop, motion ok).           */
-/* Exact mechanics from morph-reference.html: plates stay mounted,    */
-/* SVG goo filter is toggled ON only while moving and OFF at rest.    */
+/* Clean WebGL2 glass morph stage (desktop, WebGL2, motion ok).       */
+/* Visual classes match clean-morph-reference.html.                   */
 /* ------------------------------------------------------------------ */
-.goo-plate {
-  position: absolute;
-  left: 0;
-  top: 0;
-  background: var(--surface-2);
-  will-change: transform, width, height, border-radius;
-}
-.goo-box {
+.cm-box {
   position: absolute;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(18px, 2.8vw, 44px);
+  padding: clamp(14px, 3vw, 48px);
   overflow: hidden;
 }
-.goo-box > * {
-  will-change: transform, opacity;
+.cm-h {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  font-size: clamp(22px, 2.6vw, 40px);
+  color: var(--fg);
+}
+.cm-big .cm-h {
+  font-size: clamp(30px, 5.4vw, 84px);
+}
+.cm-about .cm-h {
+  font-size: clamp(20px, min(2.6vw, 4.2vh), 40px);
+  line-height: 1.12;
+}
+.cm-w {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.04em 0.12em;
+}
+.cm-c {
+  display: inline-block;
+}
+.cm-sub {
+  color: var(--muted);
+  margin-top: 12px;
 }
 
 /* Footer uncovered from beneath the last section (desktop, motion ok).
