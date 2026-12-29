@@ -7,7 +7,7 @@ void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-
 
 const fs = `#version 300 es
 precision highp float;
-uniform vec2 uR;uniform float uDpr,uM,uS;uniform vec4 uB[8];uniform float uRad[8],uK;uniform vec3 uD[12],uP;
+uniform vec2 uR;uniform float uDpr,uM,uS;uniform vec4 uB[8];uniform float uRad[8],uK,uBgA;uniform vec3 uD[12],uP;
 out vec4 o;
 float box(vec2 p,vec4 b,float r){vec2 q=abs(p-b.xy)-b.zw+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
@@ -37,7 +37,9 @@ void main(){
  col+=(1.-smoothstep(0.,1.3,abs(d+1.)))*(.05+.22*lit+.25*spot+uM*.35*spec);
  float ring=1.-smoothstep(.2,1.4,abs(mod(d-uS*96.,24.)-12.));
  vec3 bg=vec3(.0706)+step(3.,d)*ring*exp(-max(d,0.)/80.)*uM*.11+exp(-max(d,0.)/30.)*uM*.03;
- o=vec4(mix(bg,col,clamp(.5-d,0.,1.)),1);
+ float shapeA=clamp(.5-d,0.,1.);
+ float maskA=clamp(shapeA+.55*exp(-max(d,0.)/22.),0.,1.);
+ o=vec4(mix(bg,col,shapeA),mix(1.,maskA,uBgA));
 }`
 
 /**
@@ -47,7 +49,7 @@ void main(){
  * are the Float32Arrays from the reference tick (32/8/36/3 floats).
  */
 export function createMorphRenderer(cv, onError) {
-  const gl = cv.getContext('webgl2', { antialias: false })
+  const gl = cv.getContext('webgl2', { antialias: false, premultipliedAlpha: false })
   if (!gl) {
     onError?.('WebGL2 is not available')
     return null
@@ -90,6 +92,7 @@ export function createMorphRenderer(cv, onError) {
     M: U('uM'),
     S: U('uS'),
     K: U('uK'),
+    BgA: U('uBgA'),
     B: U('uB'),
     Rad: U('uRad'),
     D: U('uD'),
@@ -110,12 +113,13 @@ export function createMorphRenderer(cv, onError) {
       cv.height = Math.round(H * dpr)
       gl.viewport(0, 0, cv.width, cv.height)
     },
-    draw({ M, S, K, B, Rad, D, P }) {
+    draw({ M, S, K, BgA = 0, B, Rad, D, P }) {
       gl.uniform2f(uniforms.R, W, H)
       gl.uniform1f(uniforms.Dpr, dpr)
       gl.uniform1f(uniforms.M, M)
       gl.uniform1f(uniforms.S, S)
       gl.uniform1f(uniforms.K, K)
+      gl.uniform1f(uniforms.BgA, BgA)
       gl.uniform4fv(uniforms.B, B)
       gl.uniform1fv(uniforms.Rad, Rad)
       gl.uniform3fv(uniforms.D, D)

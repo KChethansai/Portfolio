@@ -243,7 +243,7 @@ export default function CleanMorphStage({ onFallback }) {
       prevEnd = eSkills.end
       const eCerts = seq(topOf(certsSec) - H * 1.05, H * 0.9, prevEnd)
       prevEnd = eCerts.end
-      const contactStart = Math.max(maxScroll - H * 0.9, prevEnd + 1)
+      const contactStart = Math.max(maxScroll - H * 0.62, prevEnd + 1)
       const eContact = { start: contactStart, len: Math.max(1, maxScroll - contactStart) }
 
       COMPONENTS[0].entry = null
@@ -344,7 +344,10 @@ export default function CleanMorphStage({ onFallback }) {
         lastCanvasVisible = true
         cv.style.visibility = 'visible'
       }
-      const opacity = i ? 1 : clamp(t / 0.2)
+      // Contact: the canvas sits above the fixed footer, so fade it out over
+      // the last quarter while the real button fades in (no blank hold).
+      const opacity =
+        Z.id === 'contact' ? clamp(1 - (t - 0.72) / 0.24) : i ? 1 : clamp(t / 0.2)
       if (Math.abs(opacity - lastOpacity) > 0.004) {
         lastOpacity = opacity
         cv.style.opacity = `${opacity}`
@@ -385,7 +388,7 @@ export default function CleanMorphStage({ onFallback }) {
         const g = (j / 12) * 6.283 + (i % 2 ? -1 : 1) * ease(t) * 1.1
         D.set([W / 2 + Math.cos(g) * M * W * 0.26, H / 2 + Math.sin(g) * M * H * 0.24, M * (j % 2 ? 3 : 6)], j * 3)
       }
-      renderer.draw({ M, S: t, K: Z.k, B, Rad, D, P: ptr })
+      renderer.draw({ M, S: t, K: Z.k, BgA: Z.id === 'contact' ? 1 : 0, B, Rad, D, P: ptr })
     }
 
     const onPointerMove = (e) => {
