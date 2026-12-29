@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
 import Header from '@/components/shell/Header'
 import Menu from '@/components/shell/Menu'
-import HeroAboutMorph from '@/components/fx/HeroAboutMorph'
+import GooMorphStage from '@/components/morph/GooMorphStage'
 import Hero from '@/components/sections/Hero'
 import Marquee from '@/components/effects/Marquee'
 import About from '@/components/sections/About'
@@ -45,15 +45,18 @@ export default function App() {
       <div className="has-footer-reveal relative z-10 bg-bg shadow-[0_-1px_0_0_#2A2A2A]">
         <main id="main-content" className="relative bg-bg text-fg">
           {desktopMorph ? (
-            <HeroAboutMorph />
+            <>
+              <GooMorphStage />
+              <Projects detailsOnly />
+            </>
           ) : (
             <>
               <Hero />
               <About />
+              <Projects />
             </>
           )}
           <Marquee />
-          <Projects />
           <Skills />
           <Certificates />
           <Experience />

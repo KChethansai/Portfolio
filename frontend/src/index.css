@@ -298,29 +298,27 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Component-local morph surfaces: when a component mounts its        */
-/* pixel-matched SVG surface layer, its CSS fill/border yields to     */
-/* the SVG so there is never a flash, seam, or double outline.        */
+/* Persistent 4-plate goo morph stage (desktop, motion ok).           */
+/* Exact mechanics from morph-reference.html: plates stay mounted,    */
+/* SVG goo filter is toggled ON only while moving and OFF at rest.    */
 /* ------------------------------------------------------------------ */
-.has-morph-svg {
-  position: relative;
-  border: 1px solid transparent;
-  background-color: transparent !important;
-  border-color: transparent !important;
-}
-.morph-svg-bg {
+.goo-plate {
   position: absolute;
-  inset: -1px;
-  width: calc(100% + 2px);
-  max-width: none;
-  height: calc(100% + 2px);
-  pointer-events: none;
-  z-index: 0;
-  overflow: visible;
+  left: 0;
+  top: 0;
+  background: var(--surface-2);
+  will-change: transform, width, height, border-radius;
 }
-.morph-svg-content {
-  position: relative;
-  z-index: 1;
+.goo-box {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(18px, 2.8vw, 44px);
+  overflow: hidden;
+}
+.goo-box > * {
+  will-change: transform, opacity;
 }
 
 /* Footer uncovered from beneath the last section (desktop, motion ok).

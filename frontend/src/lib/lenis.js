@@ -59,16 +59,17 @@ export function getLenis() {
 export function scrollTo(target, options = {}) {
   const el = typeof target === 'string' ? document.querySelector(target) : target
   if (!el) return
+  const offset = el.hasAttribute('data-morph-anchor') ? 0 : -72
   if (lenis) {
     lenis.scrollTo(el, {
-      offset: -72,
+      offset,
       duration: 1.15,
       easing: (t) => 1 - Math.pow(1 - t, 4),
       ...options,
     })
     return
   }
-  const top = el.getBoundingClientRect().top + window.scrollY - 72
+  const top = el.getBoundingClientRect().top + window.scrollY + offset
   window.scrollTo({ top, behavior: 'auto' })
 }
 
