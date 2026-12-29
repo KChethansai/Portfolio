@@ -78,8 +78,14 @@ export const COMPONENTS = [
   {
     id: 'contact',
     name: 'Funnel',
-    k: 0,
-    move: null,
+    k: 30,
+    move: (r, m, j) => {
+      r.x += (innerWidth / 2 - r.x) * m
+      r.y += (innerHeight * 0.24 + j * innerHeight * 0.07 - r.y) * m
+      r.w += (Math.min(innerWidth * 0.5, 560) - j * 62 - r.w) * m
+      r.h += (18 - r.h) * m
+      r.r += (9 - r.r) * m
+    },
     select: '#contact-morph-btn',
   },
 ]
