@@ -11,7 +11,7 @@ void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-
 
 const fs = `#version 300 es
 precision highp float;
-uniform vec2 uR;uniform float uDpr,uM,uS;uniform vec4 uB[4],uRad;uniform vec3 uD[12],uP;
+uniform vec2 uR;uniform float uDpr,uM,uS,uVis;uniform vec4 uB[4],uRad;uniform vec3 uD[12],uP;
 out vec4 o;
 float box(vec2 p,vec4 b,float r){vec2 q=abs(p-b.xy)-b.zw+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
@@ -41,7 +41,7 @@ void main(){
  col+=(1.-smoothstep(0.,1.3,abs(d+1.)))*(.06+.34*lit+.45*spot+uM*.7*spec);
  float ring=1.-smoothstep(.2,1.4,abs(mod(d-uS*96.,24.)-12.));
  vec3 bg=vec3(.0706)+step(3.,d)*ring*exp(-max(d,0.)/80.)*uM*.24+exp(-max(d,0.)/30.)*uM*.06;
- o=vec4(mix(bg,col,clamp(.5-d,0.,1.)),1);
+ o=vec4(mix(vec3(.0706),mix(bg,col,clamp(.5-d,0.,1.)),uVis),1);
 }`
 
 // ---------------------------------------------------------------------------
@@ -168,6 +168,7 @@ export default function CleanMorphStage({ onFallback }) {
       Dpr: U('uDpr'),
       M: U('uM'),
       S: U('uS'),
+      Vis: U('uVis'),
       B: U('uB'),
       Rad: U('uRad'),
       D: U('uD'),
@@ -197,6 +198,7 @@ export default function CleanMorphStage({ onFallback }) {
     let dirty = true
     let M = 0
     let S = 0
+    let Vis = 0
     let lost = false
 
     const measure = () => {
@@ -230,6 +232,9 @@ export default function CleanMorphStage({ onFallback }) {
       const t = clamp((p * n - a - 0.18) / 0.64)
       S = t
       M = Math.pow(Math.sin(Math.PI * t), 0.8) || 0
+      // Born directly from #121212 on Hero: invisible at rest (p=0), blends in
+      // smoothly as scrolling begins, and stays fully visible for later steps.
+      Vis = a === 0 ? ease(clamp(t / 0.25)) : 1
 
       const at = (s, i) => L[s][Math.min(i, L[s].length - 1)]
       const swirl = (x, y, m) => {
@@ -313,6 +318,7 @@ export default function CleanMorphStage({ onFallback }) {
         gl.uniform1f(u.Dpr, dpr)
         gl.uniform1f(u.M, M)
         gl.uniform1f(u.S, S)
+        gl.uniform1f(u.Vis, Vis)
         gl.uniform4fv(u.B, B)
         gl.uniform4fv(u.Rad, Rad)
         gl.uniform3fv(u.D, D)
