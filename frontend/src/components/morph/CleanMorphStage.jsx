@@ -266,7 +266,10 @@ export default function CleanMorphStage({ onFallback }) {
       }
       const flow = (nextEl, outEl, prevEnd) => {
         const nextTop = topOf(nextEl)
-        const outBottom = outEl ? topOf(outEl) + outEl.offsetHeight : nextTop
+        // No outgoing flow element (About->Work, sticky-centred): spec start
+        // only — its reading plateau is eAbout.end .. this start.
+        if (!outEl) return seq(nextTop - H * 0.8, H * 0.5, prevEnd)
+        const outBottom = topOf(outEl) + outEl.offsetHeight
         const start = Math.max(nextTop - H * 0.8, outBottom - H * 0.3 - H * 0.125)
         return seq(start, H * 0.5, prevEnd)
       }
