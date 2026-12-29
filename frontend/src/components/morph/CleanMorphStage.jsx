@@ -432,13 +432,14 @@ export default function CleanMorphStage({ onFallback }) {
         lastCanvasVisible = true
         cv.style.visibility = 'visible'
       }
-      // Contact: the canvas sits above the fixed footer and its shape
-      // interior is lighter than the page, so fade it fully out by t = 0.75
-      // — exactly when the incoming button content is full. The tint then
-      // exists only while the morph is moving, with no colour step after
-      // arrival (in either scroll direction; the window is symmetric in t).
+      // Contact (Funnel, restored full-duration from babf0ab/f0e78e4): the
+      // canvas stays visible for the whole seam so the bars are seen
+      // funnelling onto the button, fading out only over the last fifth
+      // to land exactly on the button rect at t = 1. The interior is
+      // pulled to the page token (renderer uBgA), so nothing lighter
+      // remains behind at rest in either direction.
       const opacity =
-        Z.id === 'contact' ? clamp(1 - (t - 0.55) / 0.2) : i ? 1 : clamp(t / 0.2)
+        Z.id === 'contact' ? clamp(1 - (t - 0.8) / 0.2) : i ? 1 : clamp(t / 0.2)
       if (Math.abs(opacity - lastOpacity) > 0.004) {
         lastOpacity = opacity
         cv.style.opacity = `${opacity}`
@@ -464,6 +465,7 @@ export default function CleanMorphStage({ onFallback }) {
       const a = pick(A, 'out').map(rectOf)
       const z = pick(Z, 'in').map(rectOf)
       const M = Math.pow(Math.sin(Math.PI * t), 1.25)
+      const shapeRects = []
       for (let j = 0; j < 8; j++) {
         const p = a[Math.min(j, a.length - 1)]
         const q = z[Math.min(j, z.length - 1)]
@@ -472,12 +474,18 @@ export default function CleanMorphStage({ onFallback }) {
         const r = {}
         for (const n in p) r[n] = lerp(p[n], q[n], e)
         Z.move?.(r, Math.sin(Math.PI * k), j, q)
+        shapeRects[j] = r
         B.set([r.x, r.y, Math.max(r.w, 2) / 2, Math.max(r.h, 2) / 2], j * 4)
         Rad[j] = Math.max(0, Math.min(r.r, r.w / 2, r.h / 2))
       }
+      // Round beads orbit their own morph shapes (over the fading
+      // participant cards), never the page centre — so they stay off
+      // readable headings/body text outside the morph path.
       for (let j = 0; j < 12; j++) {
-        const g = (j / 12) * 6.283 + (i % 2 ? -1 : 1) * ease(t) * 1.1
-        D.set([W / 2 + Math.cos(g) * M * W * 0.26, H / 2 + Math.sin(g) * M * H * 0.24, M * (j % 2 ? 5 : 9)], j * 3)
+        const s = shapeRects[j % 8]
+        const g = t * 6.283 + j * 1.7
+        const rad = Math.max(s.w, s.h) * 0.38
+        D.set([s.x + Math.cos(g) * rad, s.y + Math.sin(g) * rad * 0.6, M * (j % 2 ? 3 : 5)], j * 3)
       }
       renderer.draw({ M, S: t, K: Z.k, BgA: Z.id === 'contact' ? 1 : 0, B, Rad, D, P: ptr })
     }
