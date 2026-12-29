@@ -17,7 +17,7 @@ const clamp = (v) => Math.max(0, Math.min(1, v))
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const lerp = (a, b, t) => a + (b - a) * t
 
-const HERO_TITLE = 'I build full-stack apps and ML tools — from idea to deployment.'
+const HERO_TITLE = 'Chethan Sai Kakunuri'
 const ABOUT_STATEMENT =
   'Computer Science (Data Science) student at Anurag University, Hyderabad (CGPA 8.91). I ship full-stack MERN apps and ML-powered tools — real-time collaboration, live market data, and a disease model covering 150+ conditions.'
 
@@ -26,7 +26,7 @@ function layoutBase(s, W, H) {
   const w = Math.min(W * 0.9, 1160)
   const x = (W - w) / 2
   const R = (lx, ly, lw, lh, lr) => ({ x: lx, y: ly, w: lw, h: lh, r: lr })
-  if (s === 0) return R(x, H * 0.16, w, H * 0.68, 6)
+  if (s === 0) return R(x, H * 0.08, w, H * 0.84, 6)
   const a = w * (m ? 1 : 0.74)
   return R((W - a) / 2, H * 0.2, a, H * 0.6, 72)
 }
@@ -505,7 +505,7 @@ export default function CleanMorphStage({ onFallback }) {
         <div ref={textRef} id="cm-text" className="pointer-events-none relative z-30 h-full w-full">
           {/* Scene 0: Hero */}
           <section ref={registerBox(0)} data-morph-card="hero" aria-labelledby="hero-heading" className="cm-box cm-big">
-            <h1 id="hero-heading" aria-label={HERO_TITLE} className="cm-h max-w-[18ch]">
+            <h1 id="hero-heading" aria-label={HERO_TITLE} className="cm-h max-w-[11ch]">
               <MaskedWords text={HERO_TITLE} />
             </h1>
             <div className="cm-sub mt-6 flex flex-wrap items-center gap-3">

@@ -5,8 +5,8 @@ import { profile } from '@/lib/data'
 import { useReducedMotion } from '@/lib/performance'
 import { DUR_LINE, EASE } from '@/lib/motion'
 
-// One true sentence (11 words), from the existing summary — nothing invented.
-const LINES = ['I build full-stack apps', 'and ML tools —', 'from idea to deployment.']
+// The name only — two lines, broken between words.
+const LINES = ['Chethan Sai', 'Kakunuri']
 
 export default function Hero() {
   const reduced = useReducedMotion()
@@ -39,7 +39,7 @@ export default function Hero() {
     <section id="top" ref={rootRef} aria-labelledby="hero-heading" className="relative">
       <div className="shell flex min-h-[100svh] flex-col justify-center pt-24 pb-10 md:pt-28">
         <div>
-          <h1 id="hero-heading" className="display t-display max-w-[19ch]">
+          <h1 id="hero-heading" aria-label="Chethan Sai Kakunuri" className="display t-display max-w-[11ch]">
             {LINES.map((line) => (
               <span key={line} className="lm">
                 <span data-line-inner className="li">

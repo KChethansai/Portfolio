@@ -318,7 +318,8 @@
   color: var(--fg);
 }
 .cm-big .cm-h {
-  font-size: clamp(30px, 5.4vw, 84px);
+  font-size: clamp(52px, 8.6vw, 152px);
+  line-height: 1;
 }
 .cm-about .cm-h {
   font-size: clamp(20px, min(2.6vw, 4.2vh), 40px);
