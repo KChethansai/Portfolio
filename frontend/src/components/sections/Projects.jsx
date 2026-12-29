@@ -48,14 +48,14 @@ function Links({ links, name }) {
 function PnlChart({ project, animated }) {
   const [start, end] = project.dates.split('–').map((s) => s.trim())
   return (
-    <div className="flex flex-col justify-between bg-bg p-5 lg:flex-1 lg:p-7" aria-hidden="true">
+    <div className="flex flex-col justify-between bg-bg p-4 lg:flex-1 lg:p-6" aria-hidden="true">
       <div className="flex items-start justify-between gap-4">
         <p className="mono text-fg">Simulated P&amp;L · illustrative</p>
       </div>
       <svg
         viewBox={`0 0 ${PLOT_W} 300`}
         preserveAspectRatio="none"
-        className="mt-5 max-h-[380px] min-h-[180px] w-full flex-1"
+        className="mt-3 max-h-[210px] min-h-[140px] w-full flex-1"
       >
         <defs>
           <linearGradient id="mf-pnl-fill" x1="0" y1="0" x2="0" y2="1">
@@ -105,51 +105,66 @@ function ProjectCard({ project, index, animated }) {
     <article
       id={`project-${project.id}`}
       data-stack-card
-      className="group scroll-mt-28 border border-line bg-surface lg:sticky"
-      style={{ top: `calc(6rem + ${index * 0.875}rem)` }}
+      className="group scroll-mt-24 border border-line bg-surface lg:sticky lg:min-h-[490px]"
+      style={{ top: `calc(5.25rem + ${index * 0.75}rem)`, zIndex: index + 1 }}
     >
-      <div className="grid lg:grid-cols-12">
-        <div className={`flex flex-col p-5 sm:p-7 lg:p-10 ${flagship ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-line pb-4">
+      <div data-stack-inner className="grid lg:min-h-[488px] lg:grid-cols-12">
+        <div className="flex flex-col p-5 sm:p-6 lg:col-span-7 lg:px-8 lg:py-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-line pb-3">
             <span className="mono text-muted">
               {project.role} / {project.dates}
             </span>
           </div>
 
-          <h3 className="display mt-7 text-[clamp(2.2rem,5vw,4.25rem)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">
+          <h3 className="display mt-4 text-[clamp(1.9rem,min(3.8vw,6vh),3.4rem)] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">
             {project.title}
           </h3>
-          <p className="mt-5 max-w-[54ch] text-sm leading-relaxed text-muted md:text-base">
+          <p className="mt-3 max-w-[54ch] text-sm leading-relaxed text-muted">
             {project.summary}
           </p>
 
-          <ul className="mt-7 max-w-[62ch] space-y-3 border-t border-line pt-6">
-            {project.bullets.map((bullet) => (
-              <li key={bullet} className="relative pl-4 text-sm leading-relaxed text-muted before:absolute before:left-0 before:top-[0.72em] before:h-px before:w-2 before:bg-line-strong">
-                {bullet}
-              </li>
-            ))}
-          </ul>
+          {flagship && (
+            <ul className="mt-4 max-w-[62ch] space-y-2 border-t border-line pt-4">
+              {project.bullets.map((bullet) => (
+                <li key={bullet} className="relative pl-4 text-[0.875rem] leading-snug text-muted before:absolute before:left-0 before:top-[0.65em] before:h-px before:w-2 before:bg-line-strong">
+                  {bullet}
+                </li>
+              ))}
+            </ul>
+          )}
 
-          <div className="mt-auto pt-9">
-            <p className="mono text-muted">{project.tech.join(' / ')}</p>
-            <div className="mt-6 flex flex-wrap items-end justify-between gap-6 border-t border-line pt-6">
+          <div className="mt-auto pt-5">
+            {flagship && <p className="mono mb-3 text-muted">{project.tech.join(' / ')}</p>}
+            <div className="flex flex-wrap items-end justify-between gap-4 border-t border-line pt-4">
               <div>
-                <p className="display text-[clamp(2.5rem,4.5vw,3.5rem)] leading-[0.85]">
+                <p className="display text-[clamp(2rem,3.6vw,2.9rem)] leading-[0.85]">
                   {project.metric.value}
                 </p>
-                <p className="mono mt-2 text-muted">{project.metric.label}</p>
+                <p className="mono mt-1.5 text-muted">{project.metric.label}</p>
               </div>
               <Links links={project.links} name={project.title} />
             </div>
           </div>
         </div>
 
-        {flagship && (
-          <div className="border-t border-line lg:col-span-5 lg:flex lg:border-l lg:border-t-0">
+        <div className="flex flex-col border-t border-line lg:col-span-5 lg:border-l lg:border-t-0">
+          {flagship ? (
             <PnlChart project={project} animated={animated} />
-          </div>
-        )}
+          ) : (
+            <div className="flex flex-1 flex-col justify-between p-5 sm:p-6 lg:px-7 lg:py-6">
+              <ul className="space-y-3">
+                {project.bullets.map((bullet) => (
+                  <li key={bullet} className="relative pl-4 text-sm leading-relaxed text-muted before:absolute before:left-0 before:top-[0.7em] before:h-px before:w-2 before:bg-line-strong">
+                    {bullet}
+                  </li>
+                ))}
+              </ul>
+              <p className="mono mt-6 border-t border-line pt-4 text-muted">
+                {project.tech.join(' / ')}
+              </p>
+            </div>
+          )}
+        </div>
       </div>
     </article>
   )
@@ -179,25 +194,39 @@ export default function Projects({ morphLead = false } = {}) {
       }
     }, root)
 
-    // Effect 4: desktop pinned stack — each card scales/dims as the next
-    // slides over it. Sticky CSS does the pinning; GSAP only transforms.
+    // Effect 4: desktop pinned stack — each card rises from below and slides
+    // over the previous one, which moves up, scales back slightly and dims.
+    // Dim ONLY inner content so card backgrounds stay 100% opaque (zero bleed).
     const mm = gsap.matchMedia()
     mm.add('(min-width: 1024px)', () => {
       const cards = gsap.utils.toArray('[data-stack-card]', root)
       cards.forEach((card, i) => {
         const next = cards[i + 1]
         if (!next) return
+        const inner = card.querySelector('[data-stack-inner]')
         gsap.to(card, {
+          y: -14,
           scale: 0.94,
-          opacity: 0.45,
           ease: 'none',
           scrollTrigger: {
             trigger: next,
             start: 'top bottom',
-            end: 'top top+=180',
+            end: 'top top+=160',
             scrub: true,
           },
         })
+        if (inner) {
+          gsap.to(inner, {
+            opacity: 0.45,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: next,
+              start: 'top bottom',
+              end: 'top top+=160',
+              scrub: true,
+            },
+          })
+        }
       })
     })
 
@@ -214,7 +243,7 @@ export default function Projects({ morphLead = false } = {}) {
       aria-labelledby="projects-heading"
       className={
         morphLead
-          ? 'relative z-10 -mt-[calc(100vh-96px)] scroll-mt-0'
+          ? 'relative z-10 -mt-[calc(100vh-84px)] scroll-mt-0'
           : 'border-t border-line'
       }
     >
@@ -229,7 +258,7 @@ export default function Projects({ morphLead = false } = {}) {
           </div>
         )}
 
-        <div className={`${morphLead ? '' : 'mt-10'} flex flex-col gap-6 lg:gap-[14vh]`}>
+        <div className={`${morphLead ? '' : 'mt-10'} flex flex-col gap-6 lg:gap-[42vh]`}>
           {projects.map((project, i) => (
             <ProjectCard key={project.id} project={project} index={i} animated={!reduced} />
           ))}

@@ -210,7 +210,7 @@ export default function CleanMorphStage({ onFallback }) {
         // Land at exact resting screen Y = 96px (6rem sticky offset of MarketForge).
         // Projects has -mt-[calc(100vh-96px)] so MarketForge sits pixel-on-pixel
         // at this exact coordinate when scrollY reaches scrollMax.
-        mfRect = { x: r.left, y: 96, w: r.width, h: r.height }
+        mfRect = { x: r.left, y: 84, w: r.width, h: r.height }
       }
 
       L = Array.from({ length: SCENE_COUNT }, (_, s) => layoutBase(s, W, H, mfRect))
