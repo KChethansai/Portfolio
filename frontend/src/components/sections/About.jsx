@@ -21,19 +21,20 @@ export default function About() {
     const ctx = gsap.context(() => {
       revealLines(root)
       revealFades(root)
-      // Effect 3: words brighten one by one as the statement scrolls through.
+      // Words brighten once on entry — finished within 300 ms
+      // (0.18 + 31 * 0.0035 = 0.29 s), never scrubbed dim while being read.
       gsap.fromTo(
         '[data-word]',
         { opacity: 0.16 },
         {
           opacity: 1,
-          stagger: 0.06,
-          ease: 'none',
+          duration: 0.18,
+          stagger: 0.0035,
+          ease: 'power2.out',
           scrollTrigger: {
             trigger: '[data-statement]',
-            start: 'top 78%',
-            end: 'bottom 45%',
-            scrub: true,
+            start: 'top 85%',
+            once: true,
           },
         },
       )

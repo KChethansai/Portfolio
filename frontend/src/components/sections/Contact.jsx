@@ -53,7 +53,9 @@ export default function Contact() {
     <footer id="contact" ref={rootRef} aria-labelledby="contact-title" className="footer-reveal bg-bg">
       <div className="shell flex h-full flex-col justify-between pb-10 pt-24 md:pb-12 md:pt-28">
         <div>
-          <div data-fade className="flex items-center justify-between gap-6">
+          {/* No [data-fade] here: the Funnel seam owns the button's opacity
+              in morph mode — one reveal system per element. */}
+          <div className="flex items-center justify-between gap-6">
             <a
               id="contact-morph-btn"
               href={`mailto:${profile.email}`}

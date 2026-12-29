@@ -241,8 +241,18 @@ export default function CleanMorphStage({ onFallback }) {
       // One global progress: each component after Hero contributes its entry
       // as clamp((sy - start) / len) — the reference goal formula expressed
       // in scroll ranges so only one seam is ever active.
+      //
+      // Seam ranges (80% -> 30%): a seam starts when the next section's top
+      // is at 80% of the viewport and ends at 30% (travel = 0.5H).
+      // Tall-section guard: outgoing text only starts fading at t = 0.25
+      // (0.125H into the seam), so the seam is delayed until the outgoing
+      // section's bottom is at or above 30% of the viewport by then —
+      // content is never faded while still being read in the middle of
+      // the screen. Hero->About has no flow top (sticky stage), so it
+      // starts after a 0.30H reading plateau at the hero, same 0.5H travel.
+      // About->Work's outgoing box is sticky-centred; its reading plateau
+      // is eAbout.end .. eWork.start (projects-anchored), so no guard.
       const sy = window.scrollY || window.pageYOffset || 0
-      const SM = Math.max(1, track.offsetHeight - H)
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - H)
       const topOf = (el) => {
         const r = docRect(el, sy)
@@ -253,18 +263,28 @@ export default function CleanMorphStage({ onFallback }) {
         const s = Math.max(start, prevEnd + gap)
         return { start: s, len, end: s + len }
       }
+      const flow = (nextEl, outEl, prevEnd) => {
+        const nextTop = topOf(nextEl)
+        const outBottom = outEl ? topOf(outEl) + outEl.offsetHeight : nextTop
+        const start = Math.max(nextTop - H * 0.8, outBottom - H * 0.3 - H * 0.125)
+        return seq(start, H * 0.5, prevEnd)
+      }
+      const projectsSec = document.getElementById('projects')
       let prevEnd = -1
-      const eAbout = seq(SM * 0.03, SM * 0.44, prevEnd)
+      const eAbout = seq(H * 0.3, H * 0.5, prevEnd)
       prevEnd = eAbout.end
-      const eWork = seq(SM * 0.58, SM * 0.4, prevEnd)
+      const eWork = flow(projectsSec, null, prevEnd)
       prevEnd = eWork.end
-      const eExp = seq(topOf(expSec) - H * 1.05, H * 0.9, prevEnd)
+      const eExp = flow(expSec, projectsSec, prevEnd)
       prevEnd = eExp.end
-      const eSkills = seq(topOf(skillsSec) - H * 1.05, H * 0.9, prevEnd)
+      const eSkills = flow(skillsSec, expSec, prevEnd)
       prevEnd = eSkills.end
-      const eCerts = seq(topOf(certsSec) - H * 1.05, H * 0.9, prevEnd)
+      const eCerts = flow(certsSec, skillsSec, prevEnd)
       prevEnd = eCerts.end
-      const contactStart = Math.max(maxScroll - H * 0.62, prevEnd + H * 0.12)
+      const certsBottom = topOf(certsSec) + (certsSec ? certsSec.offsetHeight : 0)
+      let contactStart = Math.max(maxScroll - H * 0.5, prevEnd + H * 0.12)
+      contactStart = Math.max(contactStart, certsBottom - H * 0.3 - H * 0.125)
+      contactStart = Math.min(contactStart, maxScroll - 1)
       const eContact = { start: contactStart, len: Math.max(1, maxScroll - contactStart) }
 
       COMPONENTS[0].entry = null
@@ -276,7 +296,7 @@ export default function CleanMorphStage({ onFallback }) {
       COMPONENTS[6].entry = eContact
 
       const aboutAnchor = anchorRefs.current[1]
-      if (aboutAnchor) aboutAnchor.style.top = `${Math.round(eAbout.end)}px`
+      if (aboutAnchor) aboutAnchor.style.top = `${Math.round(eAbout.end + H * 0.06)}px`
     }
 
     const pick = (c, key) => (c[key] === undefined ? c.cards : [c.cards[c[key]]])
@@ -312,7 +332,7 @@ export default function CleanMorphStage({ onFallback }) {
         const e = COMPONENTS[n].entry
         if (e) goal += clamp((sy - e.start) / e.len)
       }
-      sm = sm === null ? goal : sm + (goal - sm) * (1 - Math.exp(-6 * dt))
+      sm = sm === null ? goal : sm + (goal - sm) * (1 - Math.exp(-14 * dt))
       if (Math.abs(goal - sm) < 0.0005) sm = goal
 
       const i = Math.min(COMPONENTS.length - 2, Math.floor(sm))
@@ -344,8 +364,11 @@ export default function CleanMorphStage({ onFallback }) {
         }
       }
       if (live) {
+        // Seam text windows: outgoing stays full until t = 0.25 and is gone
+        // by 0.55; incoming starts at 0.45 and is full by 0.75. The 0.45–0.55
+        // crossfade means no stretch of scrolling shows an empty screen.
         ;[A, Z].forEach((c, side) => {
-          const v = side === 0 ? clamp(1 - t / 0.28) : clamp((t - 0.68) / 0.32)
+          const v = side === 0 ? clamp(1 - (t - 0.25) / 0.3) : clamp((t - 0.45) / 0.3)
           c.cards.forEach((el) => {
             const rec = touched.get(el)
             if (!rec || Math.abs(rec.lastV - v) < 0.01) return

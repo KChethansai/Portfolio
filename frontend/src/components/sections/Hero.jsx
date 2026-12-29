@@ -3,7 +3,7 @@ import { gsap } from '@/lib/gsap'
 import { scrollTo } from '@/lib/lenis'
 import { profile } from '@/lib/data'
 import { useReducedMotion } from '@/lib/performance'
-import { DUR_LINE, EASE } from '@/lib/motion'
+import { DUR_FADE, DUR_LINE, EASE } from '@/lib/motion'
 
 // The name only — two lines, broken between words.
 const LINES = ['Chethan Sai', 'Kakunuri']
@@ -16,15 +16,17 @@ export default function Hero() {
     const root = rootRef.current
     if (!root || reduced) return
     const ctx = gsap.context(() => {
+      // Both finish within 300 ms of trigger: lines 0.02 + 0.04 stagger + 0.22,
+      // fade 0.28. The preloader does not also animate these in static mode.
       gsap.fromTo(
         '[data-line-inner]',
         { yPercent: 115 },
-        { yPercent: 0, duration: DUR_LINE, stagger: 0.1, ease: EASE, delay: 0.15 },
+        { yPercent: 0, duration: DUR_LINE, stagger: 0.04, ease: EASE, delay: 0.02 },
       )
       gsap.fromTo(
         '[data-hero-fade]',
-        { y: 18, autoAlpha: 0 },
-        { y: 0, autoAlpha: 1, duration: 0.7, ease: EASE, stagger: 0.08, delay: 0.35 },
+        { y: 14, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: DUR_FADE, ease: EASE },
       )
     }, root)
     return () => ctx.revert()

@@ -14,6 +14,10 @@ export default function Experience() {
     if (!root || reduced) return
     const ctx = gsap.context(() => {
       revealLines(root)
+      // No [data-fade] on articles: the morph seam owns their opacity in
+      // morph mode and the role line-reveal owns the heading — one reveal
+      // system per element (a fade here held articles at opacity 0 while
+      // the seam was already running).
       revealFades(root)
       // Effect 6: the rail draws itself (scaleY scrub) as entries pass.
       gsap.fromTo(
@@ -53,7 +57,6 @@ export default function Experience() {
             {experience.map((item) => (
               <article
                 key={item.id}
-                data-fade
                 aria-labelledby={`${item.id}-role`}
                 className="relative py-10 pl-10 first:pt-2 md:py-14 md:pl-16"
               >

@@ -116,19 +116,23 @@ export default function Preloader() {
           0.1,
         )
         .to(root, { backgroundColor: 'rgba(18, 18, 18, 0)', duration: 0.6, ease: 'power2.out' }, 0.16)
-      if (heroHeading) {
+      // Static hero ([data-line-inner] present): Hero.jsx line/fade reveals
+      // own the heading and CTAs — one reveal system per element. Morph hero:
+      // this handoff is the only reveal, finished within 300 ms each.
+      const staticHero = Boolean(heroHeading?.querySelector('[data-line-inner]'))
+      if (heroHeading && !staticHero) {
         exitTl.fromTo(
           heroHeading,
           { y: 12, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
+          { y: 0, opacity: 1, duration: 0.28, ease: 'power3.out' },
           0.26,
         )
       }
-      if (heroCtas) {
+      if (heroCtas && !staticHero) {
         exitTl.fromTo(
           heroCtas,
           { y: 8, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' },
+          { y: 0, opacity: 1, duration: 0.24, ease: 'power3.out' },
           0.34,
         )
       }
