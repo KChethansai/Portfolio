@@ -83,7 +83,7 @@ export const COMPONENTS = [
     k: 20,
     move: (r, m, j, q) => {
       const bx = q ? q.x : innerWidth / 2
-      const by = q ? q.y + (j - 2) * innerHeight * 0.045 : innerHeight * 0.3 + j * innerHeight * 0.045
+      const by = q ? q.y - (7 - j) * innerHeight * 0.028 : innerHeight * 0.3 + j * innerHeight * 0.045
       r.x += (bx - r.x) * m
       r.y += (by - r.y) * m
       r.w += (Math.min(innerWidth * 0.42, 460) - j * 38 - r.w) * m

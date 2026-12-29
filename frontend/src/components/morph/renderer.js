@@ -54,7 +54,7 @@ void main(){
  float fr=pow(1.-clamp(n.z,0.,1.),1.6);
  float soft=smoothstep(.2,0.,abs(r.y+.55))+.7*smoothstep(.12,0.,abs(r.x-.6));
  vec2 q=p-uP.xy;float spot=uP.z>.5?exp(-dot(q,q)/30000.):0.;
- vec3 col=vec3(mix(.125,.09,p.y/uR.y))+fr*.06+.02*spot;
+ vec3 col=vec3(mix(.098,.078,p.y/uR.y))+fr*.06+.02*spot;
  col=mix(col,vec3(.045+.38*soft+.13*fr),uM*clamp(fr*1.4+soft*.5,0.,1.));
  float sw=(p.x+p.y*.6-mix(-300.,uR.x+uR.y*.6+300.,uS))/70.;
  col+=.08*uM*exp(-sw*sw);
@@ -62,6 +62,7 @@ void main(){
  float lit=pow(max(dot(g,sun),0.),3.)+.5*pow(max(dot(-g,sun),0.),3.);
  vec3 spec=.5+.5*cos(6.2831*(vec3(0.,.33,.67)+(p.x+p.y)/700.+uS));
  col+=(1.-smoothstep(0.,1.3,abs(d+1.)))*(.05+.22*lit+.25*spot+uM*.35*spec);
+ col=mix(col,vec3(.072,.072,.072),uBgA*.6);
  float snowA=0.;
  for(int i=0;i<12;i++)if(uD[i].z>.5&&length(p-uD[i].xy)<uD[i].z*1.5+.6)snowA=max(snowA,clamp(.5-snowD(p,i),0.,1.));
  col=mix(col,vec3(.93,.95,.98),snowA*clamp(uM*1.3+.2,0.,1.));

@@ -198,18 +198,15 @@ export default function CleanMorphStage({ onFallback }) {
         })
       })
 
-      // Precompute each card's transparent-surface list (itself, descendants
-      // and ancestors with backgrounds) so seam transitions never read
-      // computed styles mid-frame.
+      // Precompute each card's transparent-surface list (itself and ancestors
+      // with backgrounds; descendants are hidden by direct-child opacity)
+      // so seam transitions never read computed styles mid-frame.
       bgMap.clear()
       borderMap.clear()
       COMPONENTS.forEach((c) =>
         c.cards.forEach((el) => {
           const list = []
           if (hasBg(el)) list.push(el)
-          el.querySelectorAll('*').forEach((d) => {
-            if (hasBg(d)) list.push(d)
-          })
           let anc = el.parentElement
           while (anc && anc !== mainEl && list.length < 60) {
             if (hasBg(anc)) list.push(anc)
