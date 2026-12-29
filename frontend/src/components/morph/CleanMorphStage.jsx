@@ -370,7 +370,10 @@ export default function CleanMorphStage({ onFallback }) {
       const effGoal = snapTarget !== null ? snapTarget : goal
       const k = snapTarget !== null ? 22 : 14
       sm = sm === null ? goal : sm + (effGoal - sm) * (1 - Math.exp(-k * dt))
-      if (Math.abs(effGoal - sm) < 0.002) sm = effGoal
+      // Snap mode settles exact at <1% remaining (last 1% of travel is
+      // sub-pixel at the destination rects); normal tracking keeps 0.2%.
+      const settleEps = snapTarget !== null ? 0.01 : 0.002
+      if (Math.abs(effGoal - sm) < settleEps) sm = effGoal
 
       const i = Math.min(COMPONENTS.length - 2, Math.floor(sm))
       const t = sm - i
