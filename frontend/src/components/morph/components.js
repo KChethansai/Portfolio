@@ -39,8 +39,14 @@ export const COMPONENTS = [
   {
     id: 'experience',
     name: 'Unfold',
-    k: 0,
-    move: null,
+    k: 24,
+    move: (r, m, j) => {
+      r.h += (5 - r.h) * m
+      r.x += (j % 2 ? 1 : -1) * innerWidth * 0.2 * m
+      r.w *= 1 - 0.25 * m
+      r.y += (j - 1) * 26 * m
+      r.r *= 1 - m
+    },
     select: '#experience [data-timeline] article',
   },
   {
