@@ -81,9 +81,11 @@ export const COMPONENTS = [
     id: 'contact',
     name: 'Funnel',
     k: 20,
-    move: (r, m, j) => {
-      r.x += (innerWidth / 2 - r.x) * m
-      r.y += (innerHeight * 0.3 + j * innerHeight * 0.045 - r.y) * m
+    move: (r, m, j, q) => {
+      const bx = q ? q.x : innerWidth / 2
+      const by = q ? q.y + (j - 2) * innerHeight * 0.045 : innerHeight * 0.3 + j * innerHeight * 0.045
+      r.x += (bx - r.x) * m
+      r.y += (by - r.y) * m
       r.w += (Math.min(innerWidth * 0.42, 460) - j * 38 - r.w) * m
       r.h += (18 - r.h) * m
       r.r += (9 - r.r) * m

@@ -99,6 +99,7 @@ export default function CleanMorphStage({ onFallback }) {
     let lastCanvasVisible = null
     const radiusMap = new Map()
     const bgMap = new Map()
+    const borderMap = new Map()
     const touched = new Map()
     const surface = new Map()
     const boxState = new Map()
@@ -145,13 +146,19 @@ export default function CleanMorphStage({ onFallback }) {
         surfEls,
         bs: el.style.boxShadow,
         bc: el.style.borderColor,
+        color: el.style.color,
+        borders: (borderMap.get(el) || []).map((a) => [a, a.style.borderColor]),
         pe: el.style.pointerEvents,
         kids: [...el.children].map((k) => [k, k.style.opacity]),
         lastV: -1,
       })
       el.style.boxShadow = 'none'
       el.style.borderColor = 'transparent'
+      el.style.color = 'transparent'
       el.style.pointerEvents = 'none'
+      ;(borderMap.get(el) || []).forEach((a) => {
+        a.style.borderColor = 'transparent'
+      })
     }
 
     const untouch = (el) => {
@@ -161,6 +168,10 @@ export default function CleanMorphStage({ onFallback }) {
       rec.surfEls.forEach(surfOff)
       el.style.boxShadow = rec.bs
       el.style.borderColor = rec.bc
+      el.style.color = rec.color
+      rec.borders.forEach(([a, bc]) => {
+        a.style.borderColor = bc
+      })
       el.style.pointerEvents = rec.pe
       rec.kids.forEach(([k, op]) => {
         k.style.opacity = op
@@ -191,6 +202,7 @@ export default function CleanMorphStage({ onFallback }) {
       // and ancestors with backgrounds) so seam transitions never read
       // computed styles mid-frame.
       bgMap.clear()
+      borderMap.clear()
       COMPONENTS.forEach((c) =>
         c.cards.forEach((el) => {
           const list = []
@@ -204,6 +216,17 @@ export default function CleanMorphStage({ onFallback }) {
             anc = anc.parentElement
           }
           bgMap.set(el, list.length ? list : [el])
+          const borders = []
+          let banc = el.parentElement
+          while (banc && banc !== mainEl) {
+            try {
+              if (parseFloat(getComputedStyle(banc).borderTopWidth) > 0) borders.push(banc)
+            } catch {
+              // ignore inaccessible styles
+            }
+            banc = banc.parentElement
+          }
+          borderMap.set(el, borders)
         }),
       )
 
@@ -229,7 +252,8 @@ export default function CleanMorphStage({ onFallback }) {
         return r ? r.y : 0
       }
       const seq = (start, len, prevEnd) => {
-        const s = Math.max(start, prevEnd + 1)
+        const gap = prevEnd < 0 ? 1 : H * 0.12
+        const s = Math.max(start, prevEnd + gap)
         return { start: s, len, end: s + len }
       }
       let prevEnd = -1
@@ -243,7 +267,7 @@ export default function CleanMorphStage({ onFallback }) {
       prevEnd = eSkills.end
       const eCerts = seq(topOf(certsSec) - H * 1.05, H * 0.9, prevEnd)
       prevEnd = eCerts.end
-      const contactStart = Math.max(maxScroll - H * 0.62, prevEnd + 1)
+      const contactStart = Math.max(maxScroll - H * 0.62, prevEnd + H * 0.12)
       const eContact = { start: contactStart, len: Math.max(1, maxScroll - contactStart) }
 
       COMPONENTS[0].entry = null
@@ -324,7 +348,7 @@ export default function CleanMorphStage({ onFallback }) {
       }
       if (live) {
         ;[A, Z].forEach((c, side) => {
-          const v = side === 0 ? clamp(1 - t / 0.34) : clamp((t - 0.68) / 0.32)
+          const v = side === 0 ? clamp(1 - t / 0.28) : clamp((t - 0.68) / 0.32)
           c.cards.forEach((el) => {
             const rec = touched.get(el)
             if (!rec || Math.abs(rec.lastV - v) < 0.01) return
@@ -336,10 +360,12 @@ export default function CleanMorphStage({ onFallback }) {
         })
       }
 
-      // Hero/About resting visibility + interactivity.
+      // Hero/About resting visibility + interactivity. About must stay
+      // hidden once the Work seam has landed (sm >= 2) — otherwise its
+      // restored text overlays the landed MarketForge card.
       const restIdx = live ? -1 : Math.round(sm)
       setBox(0, sm < 1 || (live && i === 0), !live && restIdx === 0)
-      setBox(1, sm > 0, !live && restIdx === 1)
+      setBox(1, sm < 2 || (live && i === 1), !live && restIdx === 1)
 
       if (!live) {
         if (lastCanvasVisible !== false) {
@@ -390,7 +416,7 @@ export default function CleanMorphStage({ onFallback }) {
         const e = ease(k)
         const r = {}
         for (const n in p) r[n] = lerp(p[n], q[n], e)
-        Z.move?.(r, Math.sin(Math.PI * k), j)
+        Z.move?.(r, Math.sin(Math.PI * k), j, q)
         B.set([r.x, r.y, Math.max(r.w, 2) / 2, Math.max(r.h, 2) / 2], j * 4)
         Rad[j] = Math.max(0, Math.min(r.r, r.w / 2, r.h / 2))
       }
