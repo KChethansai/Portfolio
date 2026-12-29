@@ -105,9 +105,12 @@ function ProjectCard({ project, index, animated }) {
     <article
       id={`project-${project.id}`}
       data-stack-card
-      className="group scroll-mt-24 border border-line bg-surface lg:sticky lg:min-h-[490px]"
+      className="group relative scroll-mt-24 border border-line bg-surface lg:sticky lg:min-h-[490px]"
       style={{ top: `calc(5.25rem + ${index * 0.75}rem)`, zIndex: index + 1 }}
     >
+      {project.id === 'ai-health' && (
+        <span id="project-medicheck" aria-hidden="true" className="pointer-events-none absolute top-0 left-0 h-px scroll-mt-24" />
+      )}
       <div data-stack-inner className="grid lg:min-h-[488px] lg:grid-cols-12">
         <div className="flex flex-col p-5 sm:p-6 lg:col-span-7 lg:px-8 lg:py-6">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-line pb-3">

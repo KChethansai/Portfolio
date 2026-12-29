@@ -88,27 +88,6 @@ export const projects = [
     metric: { value: 30, label: 'stocks tracked' },
   },
   {
-    id: 'ai-health',
-    title: 'AI Health Prediction',
-    subtitle: 'Application',
-    role: 'Lead Developer',
-    dates: 'Oct 2025 – Dec 2025',
-    year: '2025',
-    summary:
-      'A symptom-to-disease classifier spanning 150+ conditions, with OCR prescription extraction and medication reminders.',
-    bullets: [
-      'Trained a symptom-to-disease classification model covering 150+ diseases using XGBoost and Gradient Boosting, served via a FastAPI backend.',
-      'Built an OCR pipeline that automatically extracts prescribed medicines from uploaded prescription images, eliminating manual data entry.',
-      'Designed a medication reminder workflow that helps users track dosage schedules derived from OCR-extracted prescriptions.',
-    ],
-    tech: ['Python', 'FastAPI', 'XGBoost', 'Gradient Boosting', 'OCR'],
-    links: {
-      github: 'https://github.com/KChethansai/Ai-health-prediction-system',
-      website: 'https://medibuddy-scan.lovable.app/',
-    },
-    metric: { value: 150, label: 'diseases covered' },
-  },
-  {
     id: 'kanvora',
     title: 'Kanvora',
     subtitle: 'Collaborative Project Board',
@@ -128,6 +107,27 @@ export const projects = [
       website: 'https://trello-clone-5d5t.onrender.com/',
     },
     metric: { value: 3, label: 'roles supported' },
+  },
+  {
+    id: 'ai-health',
+    title: 'MediCheck',
+    subtitle: 'Application',
+    role: 'Lead Developer',
+    dates: 'Oct 2025 – Dec 2025',
+    year: '2025',
+    summary:
+      'A symptom-to-disease classifier spanning 150+ conditions, with OCR prescription extraction and medication reminders.',
+    bullets: [
+      'Trained a symptom-to-disease classification model covering 150+ diseases using XGBoost and Gradient Boosting, served via a FastAPI backend.',
+      'Built an OCR pipeline that automatically extracts prescribed medicines from uploaded prescription images, eliminating manual data entry.',
+      'Designed a medication reminder workflow that helps users track dosage schedules derived from OCR-extracted prescriptions.',
+    ],
+    tech: ['Python', 'FastAPI', 'XGBoost', 'Gradient Boosting', 'OCR'],
+    links: {
+      github: 'https://github.com/KChethansai/Ai-health-prediction-system',
+      website: 'https://medibuddy-scan.lovable.app/',
+    },
+    metric: { value: 150, label: 'diseases covered' },
   },
 ]
 
