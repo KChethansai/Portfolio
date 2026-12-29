@@ -64,11 +64,10 @@ export function scrollTo(target, options = {}) {
   const dest = isFixedFooter ? maxScroll : el
   let offset = el.hasAttribute('data-morph-anchor') || isFixedFooter ? 0 : -72
   // In morph mode, land Experience/Skills/Badges in the rest plateau after
-  // their (tall-section-delayed) seams instead of mid-seam — the -72 offset
-  // lands inside those seams. Seam ends with the guard are at top + 0.075H,
-  // so +0.12H sits safely in the plateau before the next seam.
+  // their seams instead of mid-seam — seam ends are at top - 0.3H, so
+  // -0.24H sits just past the end, before the next seam starts.
   if (['experience', 'skills', 'badges'].includes(el.id) && document.getElementById('cm-track')) {
-    offset = Math.round(window.innerHeight * 0.12)
+    offset = -Math.round(window.innerHeight * 0.24)
   }
   if (lenis) {
     lenis.scrollTo(dest, {

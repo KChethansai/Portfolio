@@ -243,16 +243,22 @@ export default function CleanMorphStage({ onFallback }) {
       // as clamp((sy - start) / len) — the reference goal formula expressed
       // in scroll ranges so only one seam is ever active.
       //
-      // Seam ranges (80% -> 30%): a seam starts when the next section's top
-      // is at 80% of the viewport and ends at 30% (travel = 0.5H).
-      // Tall-section guard: outgoing text only starts fading at t = 0.25
-      // (0.125H into the seam), so the seam is delayed until the outgoing
-      // section's bottom is at or above 30% of the viewport by then —
-      // content is never faded while still being read in the middle of
-      // the screen. Hero->About has no flow top (sticky stage), so it
-      // starts after a 0.30H reading plateau at the hero, same 0.5H travel.
-      // About->Work's outgoing box is sticky-centred; its reading plateau
-      // is eAbout.end .. eWork.start (projects-anchored), so no guard.
+      // Seam ranges: a flow seam starts when the next section's top reaches
+      // the bottom edge of the viewport (top - 1.0H) and ends at 30%
+      // (travel = 0.7H). Starting there matters twice over: the incoming
+      // heading and first cards are still below the viewport (cards sit
+      // ~330px below the section top), so the morph — not normal flow
+      // entry — reveals them; and the glass shapes traverse the
+      // inter-section padding band (2 x section padding, ~176px at the
+      // bottom edge, under a quarter of the screen) during the seam
+      // instead of leaving it empty on screen for hundreds of pixels
+      // beforehand. (A previous tall-section delay to top-0.425H broke
+      // both: cards scrolled in fully before the seam started, then were
+      // blanked and re-faded.)
+      // Hero->About has no flow top (sticky stage), so it starts after a
+      // 0.30H reading plateau at the hero, 0.5H travel (boxes overlap in
+      // the sticky stage, no padding band). Contact ends at maxScroll
+      // (fixed-footer reveal; its button stays covered by main until late).
       const sy = window.scrollY || window.pageYOffset || 0
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - H)
       const topOf = (el) => {
@@ -264,31 +270,21 @@ export default function CleanMorphStage({ onFallback }) {
         const s = Math.max(start, prevEnd + gap)
         return { start: s, len, end: s + len }
       }
-      const flow = (nextEl, outEl, prevEnd) => {
-        const nextTop = topOf(nextEl)
-        // No outgoing flow element (About->Work, sticky-centred): spec start
-        // only — its reading plateau is eAbout.end .. this start.
-        if (!outEl) return seq(nextTop - H * 0.8, H * 0.5, prevEnd)
-        const outBottom = topOf(outEl) + outEl.offsetHeight
-        const start = Math.max(nextTop - H * 0.8, outBottom - H * 0.3 - H * 0.125)
-        return seq(start, H * 0.5, prevEnd)
-      }
+      const flow = (nextEl, offsetH, prevEnd) =>
+        seq(topOf(nextEl) - H * offsetH, H * (offsetH - 0.3), prevEnd)
       const projectsSec = document.getElementById('projects')
       let prevEnd = -1
       const eAbout = seq(H * 0.3, H * 0.5, prevEnd)
       prevEnd = eAbout.end
-      const eWork = flow(projectsSec, null, prevEnd)
+      const eWork = flow(projectsSec, 1.0, prevEnd)
       prevEnd = eWork.end
-      const eExp = flow(expSec, projectsSec, prevEnd)
+      const eExp = flow(expSec, 1.0, prevEnd)
       prevEnd = eExp.end
-      const eSkills = flow(skillsSec, expSec, prevEnd)
+      const eSkills = flow(skillsSec, 1.0, prevEnd)
       prevEnd = eSkills.end
-      const eCerts = flow(certsSec, skillsSec, prevEnd)
+      const eCerts = flow(certsSec, 1.0, prevEnd)
       prevEnd = eCerts.end
-      const certsBottom = topOf(certsSec) + (certsSec ? certsSec.offsetHeight : 0)
-      let contactStart = Math.max(maxScroll - H * 0.5, prevEnd + H * 0.12)
-      contactStart = Math.max(contactStart, certsBottom - H * 0.3 - H * 0.125)
-      contactStart = Math.min(contactStart, maxScroll - 1)
+      const contactStart = Math.max(maxScroll - H * 0.5, prevEnd + H * 0.12)
       const eContact = { start: contactStart, len: Math.max(1, maxScroll - contactStart) }
 
       COMPONENTS[0].entry = null
@@ -470,6 +466,9 @@ export default function CleanMorphStage({ onFallback }) {
 
     measure()
     if (document.fonts?.ready) document.fonts.ready.then(measure)
+    // Re-measure once images (certificate badges) have loaded too, so card
+    // registration/rects/radii reflect the settled layout, not just fonts.
+    window.addEventListener('load', measure)
     tick()
     gsap.ticker.add(tick)
     window.addEventListener('pointermove', onPointerMove, { passive: true })
@@ -481,6 +480,7 @@ export default function CleanMorphStage({ onFallback }) {
       gsap.ticker.remove(tick)
       window.removeEventListener('pointermove', onPointerMove)
       document.removeEventListener('pointerleave', onPointerLeave)
+      window.removeEventListener('load', measure)
       window.removeEventListener('resize', measure)
       cv.removeEventListener('webglcontextlost', onContextLost)
       untouchAll()
