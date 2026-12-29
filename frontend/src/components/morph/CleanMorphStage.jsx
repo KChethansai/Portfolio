@@ -357,12 +357,13 @@ export default function CleanMorphStage({ onFallback }) {
         })
       }
 
-      // Hero/About resting visibility + interactivity. About must stay
-      // hidden once the Work seam has landed (sm >= 2) — otherwise its
-      // restored text overlays the landed MarketForge card.
+      // Hero/About resting visibility + interactivity. About is visible
+      // only between the seams (0 < sm < 2): hidden at load (sm = 0, over
+      // the Hero) and once the Work seam has landed (sm >= 2, over the
+      // landed MarketForge card).
       const restIdx = live ? -1 : Math.round(sm)
       setBox(0, sm < 1 || (live && i === 0), !live && restIdx === 0)
-      setBox(1, sm < 2 || (live && i === 1), !live && restIdx === 1)
+      setBox(1, sm > 0 && (sm < 2 || (live && i === 1)), !live && restIdx === 1)
 
       if (!live) {
         if (lastCanvasVisible !== false) {
