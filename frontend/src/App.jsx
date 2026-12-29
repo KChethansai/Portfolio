@@ -2,7 +2,6 @@
 import Header from '@/components/shell/Header'
 import Menu from '@/components/shell/Menu'
 import CleanMorphStage from '@/components/morph/CleanMorphStage'
-import ProjectDetails from '@/components/morph/ProjectDetails'
 import Hero from '@/components/sections/Hero'
 import Marquee from '@/components/effects/Marquee'
 import About from '@/components/sections/About'
@@ -60,21 +59,18 @@ export default function App() {
       <div className="has-footer-reveal relative z-10 bg-bg shadow-[0_-1px_0_0_#2A2A2A]">
         <main id="main-content" className="relative bg-bg text-fg">
           {morphActive ? (
-            <>
-              <CleanMorphStage onFallback={onFallback} />
-              <ProjectDetails />
-            </>
+            <CleanMorphStage onFallback={onFallback} />
           ) : (
             <>
               <Hero />
               <About />
-              <Projects />
             </>
           )}
-          <Marquee />
+          <Projects morphLead={morphActive} />
           <Skills />
           <Certificates />
           <Experience />
+          <Marquee />
         </main>
       </div>
 

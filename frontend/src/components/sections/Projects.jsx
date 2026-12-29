@@ -155,7 +155,7 @@ function ProjectCard({ project, index, animated }) {
   )
 }
 
-export default function Projects() {
+export default function Projects({ morphLead = false } = {}) {
   const reduced = useReducedMotion()
   const rootRef = useRef(null)
 
@@ -208,13 +208,28 @@ export default function Projects() {
   }, [reduced])
 
   return (
-    <section id="projects" ref={rootRef} aria-labelledby="projects-heading" className="border-t border-line">
-      <div className="shell section">
-        <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
-          <SectionHeading id="projects-heading" lines={['Selected', 'work.']} />
-        </div>
+    <section
+      id="projects"
+      ref={rootRef}
+      aria-labelledby="projects-heading"
+      className={
+        morphLead
+          ? 'relative z-10 -mt-[calc(100vh-96px)] scroll-mt-0'
+          : 'border-t border-line'
+      }
+    >
+      <div className={morphLead ? 'shell pb-[var(--space-section)] pt-0' : 'shell section'}>
+        {morphLead ? (
+          <h2 id="projects-heading" className="sr-only">
+            Selected work.
+          </h2>
+        ) : (
+          <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
+            <SectionHeading id="projects-heading" lines={['Selected', 'work.']} />
+          </div>
+        )}
 
-        <div className="mt-10 flex flex-col gap-6 lg:gap-[14vh]">
+        <div className={`${morphLead ? '' : 'mt-10'} flex flex-col gap-6 lg:gap-[14vh]`}>
           {projects.map((project, i) => (
             <ProjectCard key={project.id} project={project} index={i} animated={!reduced} />
           ))}

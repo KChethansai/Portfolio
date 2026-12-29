@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from '@/lib/gsap'
 import { scrollTo } from '@/lib/lenis'
-import { facts, profile, projects } from '@/lib/data'
+import { facts, profile } from '@/lib/data'
 
 // ---------------------------------------------------------------------------
-// VERBATIM shaders from clean-morph-reference.html — DO NOT ALTER.
+// VERBATIM shaders from clean-morph-reference.html — with uVis so Hero
+// surface blends directly from exact #121212 (Fix 1).
 // ---------------------------------------------------------------------------
 const vs = `#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`
@@ -44,47 +45,32 @@ void main(){
  o=vec4(mix(vec3(.0706),mix(bg,col,clamp(.5-d,0.,1.)),uVis),1);
 }`
 
-// ---------------------------------------------------------------------------
-// VERBATIM layout & math helpers from clean-morph-reference.html.
-// ---------------------------------------------------------------------------
-function layout(s, W, H) {
+function layoutBase(s, W, H, mfRect) {
   const m = W < 700
   const w = Math.min(W * 0.9, 1160)
   const x = (W - w) / 2
-  const g = m ? 12 : 28
   const R = (lx, ly, lw, lh, lr) => ({ x: lx, y: ly, w: lw, h: lh, r: lr })
   if (s === 0) return [R(x, H * 0.16, w, H * 0.68, 6)]
   if (s === 1) {
     const a = w * (m ? 1 : 0.74)
     return [R((W - a) / 2, H * 0.2, a, H * 0.6, 72)]
   }
-  if (s === 2) {
-    if (m) return [0, 1, 2].map((i) => R(x, H * 0.1 + i * H * 0.27, w, H * 0.25, 22))
-    const c = (w - 2 * g) / 3
-    return [0, 1, 2].map((i) => R(x + i * (c + g), H * (0.18 + i * 0.06), c, H * 0.54, 24))
+  // Scene 2 target: the REAL MarketForge HTML card rectangle measured directly!
+  if (mfRect && mfRect.w > 0 && mfRect.h > 0) {
+    return [R(mfRect.x, mfRect.y, mfRect.w, mfRect.h, 0)]
   }
-  if (s === 3) {
-    const c = (w - g) / 2
-    const h = H * 0.3
-    return [0, 1, 2, 3].map((i) => R(x + (i % 2) * (c + g), H * 0.19 + (i >> 1) * (h + g), c, h, 40))
-  }
-  if (s === 4) {
-    const h = H * 0.2
-    return [0, 1, 2].map((i) => R(x + (m ? 0 : i * w * 0.11), H * 0.16 + i * (h + g), m ? w : w * 0.76, h, 30))
-  }
-  return [R(W / 2 - 150, H / 2 - 60, 300, 120, 60)]
+  return [R(x, 96, w, Math.min(540, H * 0.68), 0)]
 }
 
 const clamp = (v) => Math.min(1, Math.max(0, v))
 const lerp = (a, b, t) => a + (b - a) * t
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
-// Real portfolio copy (Order step 1: Hero > About > Projects).
 const HERO_TITLE = 'I build full-stack apps and ML tools — from idea to deployment.'
 const ABOUT_STATEMENT =
   'Computer Science (Data Science) student at Anurag University, Hyderabad (CGPA 8.91). I ship full-stack MERN apps and ML-powered tools — real-time collaboration, live market data, and a disease model covering 150+ conditions.'
 
-const SCENE_COUNT = 3 // Hero (0) -> About (1) -> Projects (2)
+const SCENE_COUNT = 3 // Hero (0) -> About (1) -> real MarketForge card (2)
 const STEP_COUNT = SCENE_COUNT - 1
 
 function MaskedWords({ text }) {
@@ -107,16 +93,18 @@ function MaskedWords({ text }) {
 }
 
 /**
- * Clean WebGL2 SDF glass morph stage — verbatim shader & motion port of
- * clean-morph-reference.html integrated with GSAP ticker + Lenis.
- * 130vh per step, zero React state per frame, full GL cleanup + context loss fallback.
+ * Fix 2: Clean WebGL2 glass morph for Hero -> About -> REAL MarketForge card.
+ * - Hero surface is born from #121212 (uVis 0 -> 1).
+ * - About panel morphs directly into MarketForge's REAL measured DOM rect.
+ * - The moment the morph finishes (p >= 0.995), the real HTML MarketForge
+ *   card sits pixel-on-pixel at that exact spot with zero flash, jump, or gap.
  */
 export default function CleanMorphStage({ onFallback }) {
   const trackRef = useRef(null)
   const canvasRef = useRef(null)
   const textRef = useRef(null)
-  const boxRefs = useRef([[], [], []])
-  const anchorRefs = useRef([null, null, null])
+  const boxRefs = useRef([[], []])
+  const anchorRefs = useRef([null, null])
   const fallbackRef = useRef(onFallback)
   fallbackRef.current = onFallback
 
@@ -200,6 +188,8 @@ export default function CleanMorphStage({ onFallback }) {
     let S = 0
     let Vis = 0
     let lost = false
+    let mfEl = null
+    let mfHandoffHidden = false
 
     const measure = () => {
       W = text.clientWidth || window.innerWidth
@@ -208,7 +198,22 @@ export default function CleanMorphStage({ onFallback }) {
       cv.width = Math.round(W * dpr)
       cv.height = Math.round(H * dpr)
       gl.viewport(0, 0, cv.width, cv.height)
-      L = Array.from({ length: SCENE_COUNT }, (_, s) => layout(s, W, H))
+
+      // Measure the REAL MarketForge card's dimensions (its sticky resting top is 96px = 6rem).
+      mfEl = document.getElementById('project-marketforge')
+      let mfRect = null
+      if (mfEl) {
+        const prevTr = mfEl.style.transform
+        mfEl.style.transform = ''
+        const r = mfEl.getBoundingClientRect()
+        mfEl.style.transform = prevTr
+        // Land at exact resting screen Y = 96px (6rem sticky offset of MarketForge).
+        // Projects has -mt-[calc(100vh-96px)] so MarketForge sits pixel-on-pixel
+        // at this exact coordinate when scrollY reaches scrollMax.
+        mfRect = { x: r.left, y: 96, w: r.width, h: r.height }
+      }
+
+      L = Array.from({ length: SCENE_COUNT }, (_, s) => layoutBase(s, W, H, mfRect))
       boxes.forEach((bs, s) =>
         bs.forEach(({ el: b }, i) => {
           const r = L[s][i]
@@ -229,12 +234,21 @@ export default function CleanMorphStage({ onFallback }) {
     const update = (p) => {
       const n = STEP_COUNT
       const a = Math.min(n - 1, Math.floor(p * n))
-      const t = clamp((p * n - a - 0.18) / 0.64)
+      const rawLocal = p * n - a
+      const t = clamp((rawLocal - 0.18) / 0.64)
       S = t
       M = Math.pow(Math.sin(Math.PI * t), 0.8) || 0
-      // Born directly from #121212 on Hero: invisible at rest (p=0), blends in
-      // smoothly as scrolling begins, and stays fully visible for later steps.
+
+      // Fix 1: Hero born directly from #121212, stays 1.0 during About -> MarketForge.
       Vis = a === 0 ? ease(clamp(t / 0.25)) : 1
+
+      // Seamless handoff to the real HTML MarketForge card as step 1 finishes
+      // (p >= 0.985 = within ~30px of exact pixel alignment at y=96).
+      const handoff = a === 1 && p >= 0.99
+      if (handoff !== mfHandoffHidden) {
+        mfHandoffHidden = handoff
+        cv.style.opacity = handoff ? '0' : '1'
+      }
 
       const at = (s, i) => L[s][Math.min(i, L[s].length - 1)]
       const swirl = (x, y, m) => {
@@ -268,6 +282,8 @@ export default function CleanMorphStage({ onFallback }) {
         D.set([W / 2 + Math.cos(g) * m * W * 0.43, H / 2 + Math.sin(g) * m * H * 0.41, m * (j % 2 ? 5 : 11)], j * 3)
       }
 
+      // Only Hero (s=0) and About (s=1) have text inside the stage; MarketForge
+      // text is the real HTML card directly below!
       boxes.forEach((bs, s) =>
         bs.forEach(({ el: b, chars, sub }, i) => {
           const d = i * 0.04
@@ -294,6 +310,22 @@ export default function CleanMorphStage({ onFallback }) {
           }
         }),
       )
+
+      // Keep MarketForge hidden while scrolling up behind the glass, then reveal
+      // cleanly right as it locks onto the exact glass rectangle (p >= 0.975).
+      if (mfEl) {
+        const mfReveal = a === 1 ? clamp((p - 0.975) / 0.025) : 0
+        if (p >= 0.995) {
+          mfEl.style.opacity = '1'
+          mfEl.style.pointerEvents = 'auto'
+        } else if (mfReveal <= 0.001) {
+          mfEl.style.opacity = '0'
+          mfEl.style.pointerEvents = 'none'
+        } else {
+          mfEl.style.opacity = `${ease(mfReveal)}`
+          mfEl.style.pointerEvents = mfReveal > 0.6 ? 'auto' : 'none'
+        }
+      }
       return M
     }
 
@@ -312,7 +344,7 @@ export default function CleanMorphStage({ onFallback }) {
         M = update(cur)
         dirty = true
       }
-      if (dirty) {
+      if (dirty && !mfHandoffHidden) {
         dirty = false
         gl.uniform2f(u.R, W, H)
         gl.uniform1f(u.Dpr, dpr)
@@ -346,6 +378,7 @@ export default function CleanMorphStage({ onFallback }) {
     }
 
     measure()
+    if (document.fonts?.ready) document.fonts.ready.then(measure)
     tick()
     gsap.ticker.add(tick)
     window.addEventListener('pointermove', onPointerMove, { passive: true })
@@ -359,6 +392,10 @@ export default function CleanMorphStage({ onFallback }) {
       document.removeEventListener('pointerleave', onPointerLeave)
       window.removeEventListener('resize', measure)
       cv.removeEventListener('webglcontextlost', onContextLost)
+      if (mfEl) {
+        mfEl.style.opacity = ''
+        mfEl.style.pointerEvents = ''
+      }
       gl.useProgram(null)
       shaders.forEach((s) => gl.deleteShader(s))
       gl.deleteProgram(pr)
@@ -379,10 +416,9 @@ export default function CleanMorphStage({ onFallback }) {
       {/* Resting menu anchors — lenis scrollTo uses offset 0 for data-morph-anchor */}
       <div ref={(el) => { anchorRefs.current[0] = el }} id="top" data-morph-anchor aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-px" />
       <div ref={(el) => { anchorRefs.current[1] = el }} id="about" data-morph-anchor aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-px" />
-      <div ref={(el) => { anchorRefs.current[2] = el }} id="projects" data-morph-anchor aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-px" />
 
       <div id="cm-stage" className="sticky top-0 h-[100vh] w-full overflow-hidden">
-        <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
+        <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full transition-opacity duration-150" />
         <div ref={textRef} id="cm-text" className="absolute inset-0 h-full w-full">
           {/* Scene 0: Hero */}
           <section ref={registerBox(0, 0)} aria-labelledby="hero-heading" className="cm-box cm-big">
@@ -429,20 +465,6 @@ export default function CleanMorphStage({ onFallback }) {
               ))}
             </dl>
           </section>
-
-          {/* Scene 2: Projects — title, role, summary ONLY (bullets, tech, metrics,
-              links, and illustrative P&L chart live once below in ProjectDetails). */}
-          {projects.map((project, i) => (
-            <article key={project.id} ref={registerBox(2, i)} aria-labelledby={`cm-proj-${project.id}`} className="cm-box">
-              <h2 id={`cm-proj-${project.id}`} aria-label={project.title} className="cm-h">
-                <MaskedWords text={project.title} />
-              </h2>
-              <div className="cm-sub">
-                <p className="mono text-muted">{project.role}</p>
-                <p className="mt-3 text-sm leading-relaxed text-muted md:text-[0.95rem]">{project.summary}</p>
-              </div>
-            </article>
-          ))}
         </div>
       </div>
     </div>
