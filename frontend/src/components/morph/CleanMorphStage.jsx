@@ -401,10 +401,13 @@ export default function CleanMorphStage({ onFallback }) {
         lastCanvasVisible = true
         cv.style.visibility = 'visible'
       }
-      // Contact: the canvas sits above the fixed footer, so fade it out over
-      // the last quarter while the real button fades in (no blank hold).
+      // Contact: the canvas sits above the fixed footer and its shape
+      // interior is lighter than the page, so fade it fully out by t = 0.75
+      // — exactly when the incoming button content is full. The tint then
+      // exists only while the morph is moving, with no colour step after
+      // arrival (in either scroll direction; the window is symmetric in t).
       const opacity =
-        Z.id === 'contact' ? clamp(1 - (t - 0.72) / 0.24) : i ? 1 : clamp(t / 0.2)
+        Z.id === 'contact' ? clamp(1 - (t - 0.55) / 0.2) : i ? 1 : clamp(t / 0.2)
       if (Math.abs(opacity - lastOpacity) > 0.004) {
         lastOpacity = opacity
         cv.style.opacity = `${opacity}`
