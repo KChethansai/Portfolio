@@ -52,8 +52,15 @@ export const COMPONENTS = [
   {
     id: 'skills',
     name: 'Cells',
-    k: 0,
-    move: null,
+    k: 72,
+    move: (r, m, j) => {
+      const d = 96 + (j % 2) * 28
+      r.x += (innerWidth / 2 + (j - 3.5) * 92 - r.x) * m
+      r.y += (innerHeight / 2 + Math.sin(j * 1.7 + m * 3) * 46 - r.y) * m
+      r.w += (d - r.w) * m
+      r.h += (d - r.h) * m
+      r.r += (d / 2 - r.r) * m
+    },
     select: '[data-skill-group]',
   },
   {
