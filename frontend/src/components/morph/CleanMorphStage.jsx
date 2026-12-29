@@ -4,6 +4,7 @@ import { scrollTo } from '@/lib/lenis'
 import { facts, profile } from '@/lib/data'
 import { createMorphRenderer } from '@/components/morph/renderer'
 import { COMPONENTS } from '@/components/morph/components'
+import ScrollCue from '@/components/fx/ScrollCue'
 
 // ---------------------------------------------------------------------------
 // Morph set 2 stage — shared WebGL2 glass renderer driven by ONE global
@@ -554,6 +555,9 @@ export default function CleanMorphStage({ onFallback }) {
                 </span>
                 <span className="sr-only">(opens in a new tab)</span>
               </a>
+              {/* Nested in .cm-sub so seam touch-fades inherit to it; it hides
+                  itself after 40px of scrolling, before any seam starts. */}
+              <ScrollCue className="absolute bottom-5 left-1/2 -translate-x-1/2" />
             </div>
           </section>
 

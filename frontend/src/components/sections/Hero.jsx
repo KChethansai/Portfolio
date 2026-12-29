@@ -4,6 +4,7 @@ import { scrollTo } from '@/lib/lenis'
 import { profile } from '@/lib/data'
 import { useReducedMotion } from '@/lib/performance'
 import { DUR_FADE, DUR_LINE, EASE } from '@/lib/motion'
+import ScrollCue from '@/components/fx/ScrollCue'
 
 // The name only — two lines, broken between words.
 const LINES = ['Chethan Sai', 'Kakunuri']
@@ -77,6 +78,7 @@ export default function Hero() {
           </div>
         </div>
       </div>
+      <ScrollCue className="absolute bottom-5 left-1/2 -translate-x-1/2" />
     </section>
   )
 }
