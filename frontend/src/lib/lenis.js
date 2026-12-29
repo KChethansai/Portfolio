@@ -59,9 +59,12 @@ export function getLenis() {
 export function scrollTo(target, options = {}) {
   const el = typeof target === 'string' ? document.querySelector(target) : target
   if (!el) return
-  const offset = el.hasAttribute('data-morph-anchor') ? 0 : -72
+  const isFixedFooter = getComputedStyle(el).position === 'fixed'
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+  const dest = isFixedFooter ? maxScroll : el
+  const offset = el.hasAttribute('data-morph-anchor') || isFixedFooter ? 0 : -72
   if (lenis) {
-    lenis.scrollTo(el, {
+    lenis.scrollTo(dest, {
       offset,
       duration: 1.15,
       easing: (t) => 1 - Math.pow(1 - t, 4),
@@ -69,7 +72,7 @@ export function scrollTo(target, options = {}) {
     })
     return
   }
-  const top = el.getBoundingClientRect().top + window.scrollY + offset
+  const top = isFixedFooter ? maxScroll : el.getBoundingClientRect().top + window.scrollY + offset
   window.scrollTo({ top, behavior: 'auto' })
 }
 

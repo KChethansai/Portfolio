@@ -42,7 +42,7 @@ export default function Experience() {
 
         <div data-timeline className="relative mt-14 md:mt-20">
           {/* Rail: track + drawn progress (transform only). */}
-          <div aria-hidden="true" className="absolute bottom-0 left-[5px] top-0 w-px bg-line md:left-[7px]" />
+          <div data-timeline-rail aria-hidden="true" className="absolute bottom-0 left-[5px] top-0 w-px bg-line md:left-[7px]" />
           <div
             aria-hidden="true"
             data-timeline-progress

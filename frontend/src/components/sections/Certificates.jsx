@@ -45,9 +45,9 @@ export default function Certificates() {
       <div className="shell section">
         <SectionHeading id="badges-title" lines={['Certificates']} />
 
-        <ul data-fade className="mt-12 grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-2 md:mt-16 lg:grid-cols-3">
+        <ul className="mt-12 grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-2 md:mt-16 lg:grid-cols-3">
           {certifications.map((item) => (
-            <li key={item.id} className="bg-bg">
+            <li key={item.id} data-cert-tile className="bg-bg">
               <a
                 href={item.url}
                 target="_blank"

@@ -51,9 +51,17 @@ export default function Contact() {
 
   return (
     <footer id="contact" ref={rootRef} aria-labelledby="contact-title" className="footer-reveal bg-bg">
-      <div className="shell flex h-full flex-col justify-between py-10 md:py-12">
+      <div className="shell flex h-full flex-col justify-between pb-10 pt-24 md:pb-12 md:pt-28">
         <div>
-          <div data-fade className="flex items-start justify-end gap-6">
+          <div data-fade className="flex items-center justify-between gap-6">
+            <a
+              id="contact-morph-btn"
+              href={`mailto:${profile.email}`}
+              className="inline-flex items-center gap-2 border border-line-strong bg-surface px-5 py-2.5 text-sm font-medium text-fg transition-colors duration-300 hover:border-fg hover:bg-fg hover:text-bg"
+            >
+              Say hello
+              <span aria-hidden="true">↗</span>
+            </a>
             <button
               type="button"
               onClick={() => scrollToTop()}

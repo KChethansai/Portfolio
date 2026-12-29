@@ -24,9 +24,13 @@ export default function Skills() {
       <div className="shell section">
         <SectionHeading id="skills-title" lines={['Skills']} />
 
-        <div className="mt-12 grid gap-x-10 gap-y-12 md:mt-16 md:grid-cols-2">
+        <div className="mt-12 grid gap-6 md:mt-16 md:grid-cols-2">
           {skillGroups.map((group) => (
-            <div key={group.id} data-fade>
+            <div
+              key={group.id}
+              data-skill-group
+              className="border border-line bg-surface p-5 sm:p-6"
+            >
               <h3 className="mono text-muted">{group.title}</h3>
               <ul className="mt-4 flex flex-wrap gap-x-2 gap-y-2">
                 {group.items.map((item) => (
