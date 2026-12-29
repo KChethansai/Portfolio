@@ -98,6 +98,7 @@ export default function CleanMorphStage({ onFallback }) {
     let lastOpacity = -1
     let lastCanvasVisible = null
     const radiusMap = new Map()
+    const bgMap = new Map()
     const touched = new Map()
     const surface = new Map()
     const boxState = new Map()
@@ -138,23 +139,8 @@ export default function CleanMorphStage({ onFallback }) {
 
     const touch = (el) => {
       if (touched.has(el)) return
-      const surfEls = []
-      surfOn(el)
-      surfEls.push(el)
-      el.querySelectorAll('*').forEach((d) => {
-        if (hasBg(d)) {
-          surfOn(d)
-          surfEls.push(d)
-        }
-      })
-      let anc = el.parentElement
-      while (anc && anc !== mainEl && surfEls.length < 60) {
-        if (hasBg(anc)) {
-          surfOn(anc)
-          surfEls.push(anc)
-        }
-        anc = anc.parentElement
-      }
+      const surfEls = bgMap.get(el) || [el]
+      surfEls.forEach(surfOn)
       touched.set(el, {
         surfEls,
         bs: el.style.boxShadow,
@@ -200,6 +186,26 @@ export default function CleanMorphStage({ onFallback }) {
           radiusMap.set(el, c.radius ?? computedRadius(el))
         })
       })
+
+      // Precompute each card's transparent-surface list (itself, descendants
+      // and ancestors with backgrounds) so seam transitions never read
+      // computed styles mid-frame.
+      bgMap.clear()
+      COMPONENTS.forEach((c) =>
+        c.cards.forEach((el) => {
+          const list = []
+          if (hasBg(el)) list.push(el)
+          el.querySelectorAll('*').forEach((d) => {
+            if (hasBg(d)) list.push(d)
+          })
+          let anc = el.parentElement
+          while (anc && anc !== mainEl && list.length < 60) {
+            if (hasBg(anc)) list.push(anc)
+            anc = anc.parentElement
+          }
+          bgMap.set(el, list.length ? list : [el])
+        }),
+      )
 
       // Resting Hero/About boxes keep their existing laid-out positions.
       ;[0, 1].forEach((s) => {
