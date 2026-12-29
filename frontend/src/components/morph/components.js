@@ -66,8 +66,13 @@ export const COMPONENTS = [
   {
     id: 'certificates',
     name: 'Flip',
-    k: 0,
-    move: null,
+    k: 12,
+    move: (r, m) => {
+      r.w *= 1 - 0.95 * m
+      r.h *= 1 + 0.14 * m
+      r.y -= 34 * m
+      r.r *= 1 - 0.7 * m
+    },
     select: '[data-cert-tile]',
   },
   {
