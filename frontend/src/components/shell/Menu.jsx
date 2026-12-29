@@ -65,18 +65,18 @@ export default function Menu({ open, onClose }) {
     if (open) {
       tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
       tl.set(root, { pointerEvents: 'auto' })
-      tl.to(root, { clipPath: 'inset(0 0 0% 0)', duration: 0.8 }, 0)
+      tl.to(root, { clipPath: 'inset(0 0 0% 0)', duration: 0.95 }, 0)
       tl.fromTo(
         links,
         { yPercent: 115, rotate: 4, autoAlpha: 0 },
-        { yPercent: 0, rotate: 0, autoAlpha: 1, duration: 0.9, stagger: 0.06 },
-        0.18,
+        { yPercent: 0, rotate: 0, autoAlpha: 1, duration: 1.05, stagger: 0.045 },
+        0.22,
       )
-      tl.fromTo(meta, { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.04 }, 0.35)
+      tl.fromTo(meta, { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.03 }, 0.4)
     } else if (root.style.pointerEvents === 'auto') {
       tl = gsap.timeline()
-      tl.to(links, { yPercent: -40, autoAlpha: 0, duration: 0.25, stagger: 0.02, ease: 'power2.in' })
-      tl.to(root, { clipPath: 'inset(0 0 100% 0)', duration: 0.7, ease: 'expo.inOut' }, 0.05)
+      tl.to(links, { yPercent: -40, autoAlpha: 0, duration: 0.32, stagger: 0.02, ease: 'power2.in' })
+      tl.to(root, { clipPath: 'inset(0 0 100% 0)', duration: 0.85, ease: 'expo.inOut' }, 0.05)
       tl.set(root, { pointerEvents: 'none' })
     }
     return () => {
@@ -86,7 +86,7 @@ export default function Menu({ open, onClose }) {
 
   const go = (href) => {
     closeRef.current?.()
-    window.setTimeout(() => scrollTo(href), 380)
+    window.setTimeout(() => scrollTo(href), 520)
   }
 
   return (

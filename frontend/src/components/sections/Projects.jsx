@@ -208,24 +208,24 @@ export default function Projects({ morphLead = false } = {}) {
         if (!next) return
         const inner = card.querySelector('[data-stack-inner]')
         gsap.to(card, {
-          y: -14,
-          scale: 0.94,
+          y: -8,
+          scale: 0.97,
           ease: 'none',
           scrollTrigger: {
             trigger: next,
             start: 'top bottom',
-            end: 'top top+=160',
+            end: 'top top+=220',
             scrub: true,
           },
         })
         if (inner) {
           gsap.to(inner, {
-            opacity: 0.45,
+            opacity: 0.62,
             ease: 'none',
             scrollTrigger: {
               trigger: next,
               start: 'top bottom',
-              end: 'top top+=160',
+              end: 'top top+=220',
               scrub: true,
             },
           })

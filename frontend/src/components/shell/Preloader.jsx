@@ -100,7 +100,7 @@ export default function Preloader() {
       const winChrome = win.firstElementChild
       exitTl = gsap.timeline({ onComplete: complete })
       exitTl
-        .to([body, winChrome].filter(Boolean), { opacity: 0, y: -6, duration: 0.18, ease: 'power2.in' }, 0)
+        .to([body, winChrome].filter(Boolean), { opacity: 0, y: -4, duration: 0.28, ease: 'power2.in' }, 0)
         // Morph the glass window itself outward into the Hero region & dissolve into #121212
         .to(
           win,
@@ -110,26 +110,26 @@ export default function Preloader() {
             borderRadius: 4,
             borderColor: 'rgba(42, 42, 42, 0)',
             backgroundColor: 'rgba(18, 18, 18, 0)',
-            duration: 0.5,
+            duration: 0.7,
             ease: 'power3.inOut',
           },
-          0.08,
+          0.1,
         )
-        .to(root, { backgroundColor: 'rgba(18, 18, 18, 0)', duration: 0.46, ease: 'power2.out' }, 0.14)
+        .to(root, { backgroundColor: 'rgba(18, 18, 18, 0)', duration: 0.6, ease: 'power2.out' }, 0.16)
       if (heroHeading) {
         exitTl.fromTo(
           heroHeading,
-          { y: 18, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.42, ease: 'expo.out' },
-          0.18,
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
+          0.26,
         )
       }
       if (heroCtas) {
         exitTl.fromTo(
           heroCtas,
-          { y: 12, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.36, ease: 'expo.out' },
-          0.24,
+          { y: 8, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' },
+          0.34,
         )
       }
     }
@@ -149,8 +149,8 @@ export default function Preloader() {
       stopScroll()
       document.documentElement.classList.add('no-scroll')
 
-      // Hard cap: never stay longer than 4 seconds even if fonts hang.
-      capTimer = window.setTimeout(runExit, 3600)
+      // Hard cap: never stay longer than ~4.5 seconds even if fonts hang.
+      capTimer = window.setTimeout(runExit, 4000)
 
       if (document.fonts?.ready) {
         document.fonts.ready.then(
@@ -180,16 +180,16 @@ export default function Preloader() {
         },
       })
 
-      // Total typing/resolve cadence: ~1.9s (+ ~0.55s morph exit = ~2.45s total).
+      // Total typing/resolve cadence: ~1.95s (+ ~0.9s morph exit = ~2.85s total).
       STEPS.forEach((_, i) => {
-        const t = i * 0.28
+        const t = i * 0.3
         if (lines[i]) {
-          tl.to(lines[i], { opacity: 1, x: 0, duration: 0.18, ease: 'power2.out' }, t)
+          tl.to(lines[i], { opacity: 1, x: 0, duration: 0.24, ease: 'power2.out' }, t)
         }
         if (ticks[i]) {
-          tl.to(ticks[i], { opacity: 1, scale: 1, duration: 0.16, ease: 'power2.out' }, t + 0.18)
+          tl.to(ticks[i], { opacity: 1, scale: 1, duration: 0.2, ease: 'power2.out' }, t + 0.22)
         }
-        tl.to(prog, { scaleX: (i + 1) / STEPS.length, duration: 0.24, ease: 'power2.out' }, t)
+        tl.to(prog, { scaleX: (i + 1) / STEPS.length, duration: 0.3, ease: 'power2.out' }, t)
       })
     } catch {
       complete()

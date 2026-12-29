@@ -40,11 +40,11 @@ export default function Marquee() {
       const vel = Math.abs(scrollState.velocity)
       if (vel > 0.4) {
         // Ease direction toward the scroll direction while scrolling.
-        dir += (scrollState.direction - dir) * 0.08
+        dir += (scrollState.direction - dir) * 0.055
       } else {
-        dir += (1 - dir) * 0.03
+        dir += (1 - dir) * 0.02
       }
-      const speed = 1.1 + Math.min(vel * 2.2, 16)
+      const speed = 0.65 + Math.min(vel * 1.15, 8)
       x -= speed * dir
       if (copyW > 0) {
         while (x <= -copyW) x += copyW

@@ -4,10 +4,10 @@
 // Call these inside a gsap.context() so cleanup kills every trigger.
 import { gsap } from './gsap'
 
-export const EASE = 'expo.out'
+export const EASE = 'power3.out'
 export const EASE_INOUT = 'power3.inOut'
-export const DUR_LINE = 1.15
-export const DUR_FADE = 0.9
+export const DUR_LINE = 1.35
+export const DUR_FADE = 1.1
 export const DUR_FAST = 0.35
 
 /** Headings reveal line by line from behind a mask ([data-lines] group). */
@@ -22,7 +22,7 @@ export function revealLines(scope, { start = 'top 85%' } = {}) {
       {
         yPercent: 0,
         duration: DUR_LINE,
-        stagger: 0.09,
+        stagger: 0.07,
         ease: EASE,
         scrollTrigger: { trigger: group, start, once: true },
       },
@@ -36,7 +36,7 @@ export function revealFades(scope, { start = 'top 85%' } = {}) {
   gsap.utils.toArray('[data-fade]', scope).forEach((el) => {
     gsap.fromTo(
       el,
-      { y: 24, autoAlpha: 0 },
+      { y: 14, autoAlpha: 0 },
       {
         y: 0,
         autoAlpha: 1,

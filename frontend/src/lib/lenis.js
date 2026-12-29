@@ -30,10 +30,10 @@ export function initLenis() {
 
   lenis = new Lenis({
     autoRaf: false,
-    lerp: 0.11,
+    lerp: 0.085,
     smoothWheel: true,
     syncTouch: false,
-    wheelMultiplier: 1,
+    wheelMultiplier: 0.92,
     touchMultiplier: 1.1,
     anchors: false,
   })
@@ -66,7 +66,7 @@ export function scrollTo(target, options = {}) {
   if (lenis) {
     lenis.scrollTo(dest, {
       offset,
-      duration: 1.15,
+      duration: 1.35,
       easing: (t) => 1 - Math.pow(1 - t, 4),
       ...options,
     })
@@ -78,7 +78,7 @@ export function scrollTo(target, options = {}) {
 
 export function scrollToTop() {
   if (lenis) {
-    lenis.scrollTo(0, { duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4) })
+    lenis.scrollTo(0, { duration: 1.3, easing: (t) => 1 - Math.pow(1 - t, 4) })
   } else {
     window.scrollTo({ top: 0, behavior: 'auto' })
   }

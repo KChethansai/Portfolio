@@ -54,9 +54,9 @@
   --footer-h: clamp(36rem, 100svh, 64rem);
 
   /* Motion — one shared easing/durations (mirrored in lib/motion.js) */
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 0.35s;
-  --dur-med: 0.7s;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.45s;
+  --dur-med: 0.85s;
   --radius: 0rem;
 }
 
@@ -84,7 +84,7 @@
   --radius-lg: 0rem;
   --radius-xl: 0rem;
 
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ------------------------------------------------------------------ */
