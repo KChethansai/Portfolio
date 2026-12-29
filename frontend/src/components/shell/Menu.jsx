@@ -61,8 +61,9 @@ export default function Menu({ open, onClose }) {
       return
     }
 
+    let tl = null
     if (open) {
-      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
+      tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
       tl.set(root, { pointerEvents: 'auto' })
       tl.to(root, { clipPath: 'inset(0 0 0% 0)', duration: 0.8 }, 0)
       tl.fromTo(
@@ -72,11 +73,14 @@ export default function Menu({ open, onClose }) {
         0.18,
       )
       tl.fromTo(meta, { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.04 }, 0.35)
-    } else {
-      const tl = gsap.timeline()
+    } else if (root.style.pointerEvents === 'auto') {
+      tl = gsap.timeline()
       tl.to(links, { yPercent: -40, autoAlpha: 0, duration: 0.25, stagger: 0.02, ease: 'power2.in' })
       tl.to(root, { clipPath: 'inset(0 0 100% 0)', duration: 0.7, ease: 'expo.inOut' }, 0.05)
       tl.set(root, { pointerEvents: 'none' })
+    }
+    return () => {
+      tl?.kill()
     }
   }, [open, reduced])
 
