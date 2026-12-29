@@ -373,7 +373,7 @@ export default function CleanMorphStage({ onFallback }) {
       for (let j = 0; j < 8; j++) {
         const p = a[Math.min(j, a.length - 1)]
         const q = z[Math.min(j, z.length - 1)]
-        const k = clamp((t - j * 0.04) / 0.72)
+        const k = clamp((t - j * 0.025) / 0.82)
         const e = ease(k)
         const r = {}
         for (const n in p) r[n] = lerp(p[n], q[n], e)
