@@ -1,6 +1,7 @@
 ﻿import { useCallback, useEffect, useState } from 'react'
 import Header from '@/components/shell/Header'
 import Menu from '@/components/shell/Menu'
+import Preloader from '@/components/shell/Preloader'
 import CleanMorphStage from '@/components/morph/CleanMorphStage'
 import Hero from '@/components/sections/Hero'
 import Marquee from '@/components/effects/Marquee'
@@ -47,6 +48,7 @@ export default function App() {
 
   return (
     <>
+      <Preloader />
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
