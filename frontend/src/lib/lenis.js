@@ -66,7 +66,7 @@ export function scrollTo(target, options = {}) {
   // In morph mode, land Badges in the rest plateau after the Flip seam
   // instead of mid-seam (the -72 offset lands inside the seam).
   if (el.id === 'badges' && document.getElementById('cm-track')) {
-    offset = Math.round(window.innerHeight * 0.16)
+    offset = Math.round(window.innerHeight * 0.09)
   }
   if (lenis) {
     lenis.scrollTo(dest, {
