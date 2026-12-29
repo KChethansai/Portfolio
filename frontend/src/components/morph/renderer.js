@@ -40,7 +40,7 @@ void main(){
  float lit=pow(max(dot(g,sun),0.),3.)+.5*pow(max(dot(-g,sun),0.),3.);
  vec3 spec=.5+.5*cos(6.2831*(vec3(0.,.33,.67)+(p.x+p.y)/700.+uS));
  col+=(1.-smoothstep(0.,1.3,abs(d+1.)))*(.05+.22*lit+.25*spot+uM*.35*spec);
- col=mix(col,vec3(.072,.072,.072),uBgA*.6);
+ col=mix(col,vec3(.0706,.0706,.0706),uBgA*.85);
  float dotA=0.;
  for(int i=0;i<12;i++)if(uD[i].z>.5&&length(p-uD[i].xy)<uD[i].z*1.5+.6)dotA=max(dotA,clamp(.5-dotD(p,i),0.,1.));
  col=mix(col,vec3(.93,.95,.98),dotA*clamp(uM*1.3+.2,0.,1.));
