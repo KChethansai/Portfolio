@@ -364,6 +364,63 @@
   }
 }
 
+/* Project visuals: Kanvora board card travelling between columns, and
+   MediCheck candidate bars filling to their illustrative lengths.
+   Transform/opacity only; reduced motion leaves final states (below). */
+.kanvora-moving-card {
+  animation: kanvora-card-move 4.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes kanvora-card-move {
+  0%,
+  18% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  32%,
+  52% {
+    transform: translateX(var(--kanvora-step, 100%));
+    opacity: 1;
+  }
+  66%,
+  86% {
+    transform: translateX(calc(var(--kanvora-step, 100%) * 2));
+    opacity: 1;
+  }
+  92% {
+    transform: translateX(calc(var(--kanvora-step, 100%) * 2));
+    opacity: 0;
+  }
+  93% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+.medicheck-fill {
+  transform-origin: left center;
+  animation: medicheck-fill 3.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes medicheck-fill {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  55%,
+  82% {
+    transform: scaleX(var(--fill, 1));
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+}
+
 /* Footer uncovered from beneath the last section (desktop, motion ok).
    main is pulled up over a fixed footer; the spacer margin is the reveal. */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
@@ -392,6 +449,16 @@
     animation: none !important;
     opacity: 1;
     transform: none;
+  }
+  .kanvora-moving-card {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+  .medicheck-fill {
+    animation: none !important;
+    opacity: 1;
+    transform: scaleX(var(--fill, 1));
   }
   *,
   *::before,

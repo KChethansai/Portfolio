@@ -99,6 +99,135 @@ function PnlChart({ project, animated }) {
   )
 }
 
+function SkeletonCard() {
+  return (
+    <div aria-hidden="true" className="border border-line bg-surface p-2.5">
+      <div className="h-1.5 w-3/4 bg-line-strong" />
+      <div className="mt-2 h-1.5 w-1/2 bg-line" />
+    </div>
+  )
+}
+
+// Kanvora: three-column collaboration board (Backlog / In progress / Done)
+// with one highlighted card travelling between columns — the drag-and-drop
+// movement the app is built around. Illustrative mock: no real board data.
+function KanvoraBoard() {
+  const columns = ['Backlog', 'In progress', 'Done']
+  return (
+    <div className="flex flex-col justify-between bg-bg p-4 lg:flex-1 lg:p-6" aria-hidden="true">
+      <p className="mono text-fg">Collaboration board · illustrative</p>
+
+      <div className="my-6 flex-1 lg:my-0" style={{ '--kanvora-step': 'calc(100% + 0.5rem)' }}>
+        <div className="grid grid-cols-3 gap-2">
+          {columns.map((name) => (
+            <p key={name} className="mono truncate text-muted">
+              {name}
+            </p>
+          ))}
+        </div>
+        <div className="relative mt-3 grid grid-cols-3 gap-2">
+          {columns.map((name) => (
+            <div key={name} className="flex flex-col gap-2">
+              <div className="h-[52px]" />
+              <SkeletonCard />
+              <SkeletonCard />
+            </div>
+          ))}
+          <div
+            className="kanvora-moving-card absolute left-0 top-0 h-[52px] border border-fg bg-surface-2 p-2.5"
+            style={{ width: 'calc((100% - 1rem) / 3)' }}
+          >
+            <div className="h-1.5 w-3/4 bg-fg" />
+            <div className="mt-2 h-1.5 w-1/2 bg-line-strong" />
+            <div className="mt-2.5 flex gap-1.5">
+              <span className="h-1.5 w-4 bg-line-strong" />
+              <span className="h-1.5 w-4 bg-line-strong" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p className="mono flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 text-muted">
+        <span>Drag &amp; drop</span>
+        <span>Socket.IO sync</span>
+        <span>Roles</span>
+      </p>
+      <p className="sr-only">
+        Illustrative mock of a three-column collaboration board. A highlighted card moves from
+        Backlog to In progress to Done, representing drag-and-drop reordering with real-time sync.
+      </p>
+    </div>
+  )
+}
+
+// MediCheck: symptom selection flowing into ranked model output. Illustrative
+// mock only — selected chips are example inputs, result rows are unlabelled
+// candidates with no scores, conditions, diagnoses, or medical advice shown.
+function MediCheckPanel() {
+  const symptoms = ['Fever', 'Cough', 'Fatigue', 'Headache', 'Nausea', 'Back pain']
+  const selected = new Set(['Fever', 'Fatigue'])
+  const candidates = [
+    { label: 'Candidate 1', fill: 1 },
+    { label: 'Candidate 2', fill: 0.68 },
+    { label: 'Candidate 3', fill: 0.42 },
+  ]
+  return (
+    <div className="flex flex-col justify-between bg-bg p-4 lg:flex-1 lg:p-6" aria-hidden="true">
+      <p className="mono text-fg">Symptom classifier · illustrative</p>
+
+      <div className="my-6 flex flex-1 items-stretch gap-3 lg:my-0">
+        <div className="flex flex-1 flex-col border border-line p-3">
+          <p className="mono text-muted">Symptoms</p>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {symptoms.map((s) => (
+              <span
+                key={s}
+                className={`border px-2 py-1 text-xs ${selected.has(s) ? 'border-fg bg-surface-2 text-fg' : 'border-line text-muted'}`}
+              >
+                {s}
+              </span>
+            ))}
+          </div>
+          <p className="mono mt-auto pt-3 text-muted">Example inputs</p>
+        </div>
+
+        <span aria-hidden="true" className="self-center text-muted">
+          →
+        </span>
+
+        <div className="flex flex-1 flex-col border border-line p-3">
+          <p className="mono text-muted">Model output</p>
+          <div className="mt-3 space-y-3">
+            {candidates.map((c, i) => (
+              <div key={c.label}>
+                <p className="text-xs text-fg">{c.label}</p>
+                <div className="mt-1.5 h-1.5 bg-line">
+                  <div
+                    className="medicheck-fill h-full bg-fg"
+                    style={{ '--fill': c.fill, animationDelay: `${i * 0.35}s` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mono mt-auto pt-3 text-muted">Ranked output · no diagnosis</p>
+        </div>
+      </div>
+
+      <p className="mono flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 text-muted">
+        <span>XGBoost model</span>
+        <span>FastAPI</span>
+        <span>OCR extraction</span>
+      </p>
+      <p className="sr-only">
+        Illustrative mock of the symptom selection panel flowing into a ranked model output panel.
+        It shows example inputs and unlabelled candidate rows only — no diagnosis, condition, or
+        accuracy figure is presented.
+      </p>
+    </div>
+  )
+}
+
 function ProjectCard({ project, index, animated }) {
   const flagship = project.flagship
   return (
@@ -126,18 +255,16 @@ function ProjectCard({ project, index, animated }) {
             {project.summary}
           </p>
 
-          {flagship && (
-            <ul className="mt-4 max-w-[62ch] space-y-2 border-t border-line pt-4">
-              {project.bullets.map((bullet) => (
-                <li key={bullet} className="relative pl-4 text-[0.875rem] leading-snug text-muted before:absolute before:left-0 before:top-[0.65em] before:h-px before:w-2 before:bg-line-strong">
-                  {bullet}
-                </li>
-              ))}
-            </ul>
-          )}
+          <ul className="mt-4 max-w-[62ch] space-y-2 border-t border-line pt-4">
+            {project.bullets.map((bullet) => (
+              <li key={bullet} className="relative pl-4 text-[0.875rem] leading-snug text-muted before:absolute before:left-0 before:top-[0.65em] before:h-px before:w-2 before:bg-line-strong">
+                {bullet}
+              </li>
+            ))}
+          </ul>
 
           <div className="mt-auto pt-5">
-            {flagship && <p className="mono mb-3 text-muted">{project.tech.join(' / ')}</p>}
+            <p className="mono mb-3 text-muted">{project.tech.join(' / ')}</p>
             <div className="flex flex-wrap items-end justify-between gap-4 border-t border-line pt-4">
               <div>
                 <p className="display text-[clamp(2rem,3.6vw,2.9rem)] leading-[0.85]">
@@ -153,19 +280,10 @@ function ProjectCard({ project, index, animated }) {
         <div className="flex flex-col border-t border-line lg:col-span-5 lg:border-l lg:border-t-0">
           {flagship ? (
             <PnlChart project={project} animated={animated} />
+          ) : project.id === 'kanvora' ? (
+            <KanvoraBoard />
           ) : (
-            <div className="flex flex-1 flex-col justify-between p-5 sm:p-6 lg:px-7 lg:py-6">
-              <ul className="space-y-3">
-                {project.bullets.map((bullet) => (
-                  <li key={bullet} className="relative pl-4 text-sm leading-relaxed text-muted before:absolute before:left-0 before:top-[0.7em] before:h-px before:w-2 before:bg-line-strong">
-                    {bullet}
-                  </li>
-                ))}
-              </ul>
-              <p className="mono mt-6 border-t border-line pt-4 text-muted">
-                {project.tech.join(' / ')}
-              </p>
-            </div>
+            <MediCheckPanel />
           )}
         </div>
       </div>
