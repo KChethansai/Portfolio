@@ -1,5 +1,6 @@
-// Shared WebGL2 SDF glass renderer — copied from morph-set-2-reference.html
-// (uniforms uR, uDpr, uM, uS, uB[8], uRad[8], uK, uD[12], uP).
+// Shared WebGL2 SDF glass renderer — based on morph-set-2-reference.html
+// with intensity constants softened for a calmer final feel (uniforms
+// uR, uDpr, uM, uS, uB[8], uRad[8], uK, uD[12], uP).
 
 const vs = `#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`
@@ -26,16 +27,16 @@ void main(){
  float fr=pow(1.-clamp(n.z,0.,1.),1.6);
  float soft=smoothstep(.2,0.,abs(r.y+.55))+.7*smoothstep(.12,0.,abs(r.x-.6));
  vec2 q=p-uP.xy;float spot=uP.z>.5?exp(-dot(q,q)/30000.):0.;
- vec3 col=vec3(mix(.125,.09,p.y/uR.y))+fr*.09+.035*spot;
- col=mix(col,vec3(.045+.62*soft+.22*fr),uM*clamp(fr*1.4+soft*.5,0.,1.));
+ vec3 col=vec3(mix(.125,.09,p.y/uR.y))+fr*.06+.02*spot;
+ col=mix(col,vec3(.045+.38*soft+.13*fr),uM*clamp(fr*1.4+soft*.5,0.,1.));
  float sw=(p.x+p.y*.6-mix(-300.,uR.x+uR.y*.6+300.,uS))/70.;
- col+=.2*uM*exp(-sw*sw);
+ col+=.08*uM*exp(-sw*sw);
  vec2 sun=normalize(vec2(-.5,-.85));
  float lit=pow(max(dot(g,sun),0.),3.)+.5*pow(max(dot(-g,sun),0.),3.);
  vec3 spec=.5+.5*cos(6.2831*(vec3(0.,.33,.67)+(p.x+p.y)/700.+uS));
- col+=(1.-smoothstep(0.,1.3,abs(d+1.)))*(.06+.34*lit+.45*spot+uM*.7*spec);
+ col+=(1.-smoothstep(0.,1.3,abs(d+1.)))*(.05+.22*lit+.25*spot+uM*.35*spec);
  float ring=1.-smoothstep(.2,1.4,abs(mod(d-uS*96.,24.)-12.));
- vec3 bg=vec3(.0706)+step(3.,d)*ring*exp(-max(d,0.)/80.)*uM*.24+exp(-max(d,0.)/30.)*uM*.06;
+ vec3 bg=vec3(.0706)+step(3.,d)*ring*exp(-max(d,0.)/80.)*uM*.11+exp(-max(d,0.)/30.)*uM*.03;
  o=vec4(mix(bg,col,clamp(.5-d,0.,1.)),1);
 }`
 

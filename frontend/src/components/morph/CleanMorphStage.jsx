@@ -233,17 +233,17 @@ export default function CleanMorphStage({ onFallback }) {
         return { start: s, len, end: s + len }
       }
       let prevEnd = -1
-      const eAbout = seq(SM * 0.06, SM * 0.36, prevEnd)
+      const eAbout = seq(SM * 0.03, SM * 0.44, prevEnd)
       prevEnd = eAbout.end
-      const eWork = seq(SM * 0.56, SM * 0.43, prevEnd)
+      const eWork = seq(SM * 0.58, SM * 0.4, prevEnd)
       prevEnd = eWork.end
-      const eExp = seq(topOf(expSec) - H * 0.85, H * 0.75, prevEnd)
+      const eExp = seq(topOf(expSec) - H * 1.05, H * 0.9, prevEnd)
       prevEnd = eExp.end
-      const eSkills = seq(topOf(skillsSec) - H * 0.85, H * 0.75, prevEnd)
+      const eSkills = seq(topOf(skillsSec) - H * 1.05, H * 0.9, prevEnd)
       prevEnd = eSkills.end
-      const eCerts = seq(topOf(certsSec) - H * 0.85, H * 0.75, prevEnd)
+      const eCerts = seq(topOf(certsSec) - H * 1.05, H * 0.9, prevEnd)
       prevEnd = eCerts.end
-      const contactStart = Math.max(maxScroll - H * 0.75, prevEnd + 1)
+      const contactStart = Math.max(maxScroll - H * 0.9, prevEnd + 1)
       const eContact = { start: contactStart, len: Math.max(1, maxScroll - contactStart) }
 
       COMPONENTS[0].entry = null
@@ -291,7 +291,7 @@ export default function CleanMorphStage({ onFallback }) {
         const e = COMPONENTS[n].entry
         if (e) goal += clamp((sy - e.start) / e.len)
       }
-      sm = sm === null ? goal : sm + (goal - sm) * (1 - Math.exp(-10 * dt))
+      sm = sm === null ? goal : sm + (goal - sm) * (1 - Math.exp(-6 * dt))
       if (Math.abs(goal - sm) < 0.0005) sm = goal
 
       const i = Math.min(COMPONENTS.length - 2, Math.floor(sm))
@@ -314,7 +314,7 @@ export default function CleanMorphStage({ onFallback }) {
       }
       if (live) {
         ;[A, Z].forEach((c, side) => {
-          const v = side === 0 ? clamp(1 - t / 0.22) : clamp((t - 0.78) / 0.22)
+          const v = side === 0 ? clamp(1 - t / 0.34) : clamp((t - 0.68) / 0.32)
           c.cards.forEach((el) => {
             const rec = touched.get(el)
             if (!rec || Math.abs(rec.lastV - v) < 0.01) return
@@ -369,11 +369,11 @@ export default function CleanMorphStage({ onFallback }) {
       }
       const a = pick(A, 'out').map(rectOf)
       const z = pick(Z, 'in').map(rectOf)
-      const M = Math.pow(Math.sin(Math.PI * t), 0.8)
+      const M = Math.pow(Math.sin(Math.PI * t), 1.25)
       for (let j = 0; j < 8; j++) {
         const p = a[Math.min(j, a.length - 1)]
         const q = z[Math.min(j, z.length - 1)]
-        const k = clamp((t - j * 0.025) / 0.82)
+        const k = clamp((t - j * 0.04) / 0.72)
         const e = ease(k)
         const r = {}
         for (const n in p) r[n] = lerp(p[n], q[n], e)
@@ -382,8 +382,8 @@ export default function CleanMorphStage({ onFallback }) {
         Rad[j] = Math.max(0, Math.min(r.r, r.w / 2, r.h / 2))
       }
       for (let j = 0; j < 12; j++) {
-        const g = (j / 12) * 6.283 + (i % 2 ? -1 : 1) * ease(t) * 2.4
-        D.set([W / 2 + Math.cos(g) * M * W * 0.43, H / 2 + Math.sin(g) * M * H * 0.41, M * (j % 2 ? 5 : 11)], j * 3)
+        const g = (j / 12) * 6.283 + (i % 2 ? -1 : 1) * ease(t) * 1.1
+        D.set([W / 2 + Math.cos(g) * M * W * 0.26, H / 2 + Math.sin(g) * M * H * 0.24, M * (j % 2 ? 3 : 6)], j * 3)
       }
       renderer.draw({ M, S: t, K: Z.k, B, Rad, D, P: ptr })
     }
