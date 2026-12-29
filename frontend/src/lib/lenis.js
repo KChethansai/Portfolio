@@ -63,11 +63,26 @@ export function scrollTo(target, options = {}) {
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
   const dest = isFixedFooter ? maxScroll : el
   let offset = el.hasAttribute('data-morph-anchor') || isFixedFooter ? 0 : -72
-  // In morph mode, land Experience/Skills/Badges in the rest plateau after
-  // their seams instead of mid-seam — seam ends are at top - 0.3H, so
-  // -0.24H sits just past the end, before the next seam starts.
-  if (['experience', 'skills', 'badges'].includes(el.id) && document.getElementById('cm-track')) {
-    offset = -Math.round(window.innerHeight * 0.24)
+  // In morph mode, land Experience/Skills/Badges just past their seam
+  // ends (mirroring CleanMorphStage's timed() ends: first-card top at
+  // 30%, but never past headingTop-95px), keeping the heading clear of
+  // the fixed header at the landing reading position.
+  const morphCards = {
+    experience: '[data-timeline] article',
+    skills: '[data-skill-group]',
+    badges: '[data-cert-tile]',
+  }
+  if (morphCards[el.id] && document.getElementById('cm-track')) {
+    const card = el.querySelector(morphCards[el.id])
+    const heading = el.querySelector('h2')
+    if (card) {
+      const H = window.innerHeight
+      const er = el.getBoundingClientRect()
+      const cardOff = card.getBoundingClientRect().top - er.top
+      const headOff = heading ? heading.getBoundingClientRect().top - er.top : cardOff
+      const endOff = Math.min(cardOff - H * 0.3, headOff - 95)
+      offset = Math.round(Math.max(endOff, headOff - 120) + 6)
+    }
   }
   if (lenis) {
     lenis.scrollTo(dest, {

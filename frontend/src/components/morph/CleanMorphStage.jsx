@@ -92,6 +92,9 @@ export default function CleanMorphStage({ onFallback }) {
     let H = 0
     let dpr = 1
     let sm = null
+    let lastSySeen = -1
+    let lastSyT = performance.now()
+    let snapTarget = null
     let last = performance.now()
     let lost = false
     let liveTracked = -1
@@ -243,28 +246,30 @@ export default function CleanMorphStage({ onFallback }) {
       // as clamp((sy - start) / len) — the reference goal formula expressed
       // in scroll ranges so only one seam is ever active.
       //
-      // Seam ranges: a flow seam starts when the next section's top reaches
-      // the bottom edge of the viewport (top - 1.0H) and ends at 30%
-      // (travel = 0.7H). Starting there matters twice over: the incoming
-      // heading and first cards are still below the viewport (cards sit
-      // ~330px below the section top), so the morph — not normal flow
-      // entry — reveals them; and the glass shapes traverse the
-      // inter-section padding band (2 x section padding, ~176px at the
-      // bottom edge, under a quarter of the screen) during the seam
-      // instead of leaving it empty on screen for hundreds of pixels
-      // beforehand. (A previous tall-section delay to top-0.425H broke
-      // both: cards scrolled in fully before the seam started, then were
-      // blanked and re-faded.)
-      // Hero->About has no flow top (sticky stage), so it starts after a
-      // 0.30H reading plateau at the hero, 0.5H travel (boxes overlap in
-      // the sticky stage, no padding band). Contact ends at maxScroll
-      // (fixed-footer reveal; its button stays covered by main until late).
+      // Seam timing (real content boxes, not section boxes): a flow seam
+      // starts when the bottom of the outgoing content reaches 45% of the
+      // viewport height and ends when the top of the incoming content
+      // reaches 30% — with one short-viewport refinement: the seam also
+      // ends no later than headingTop-95px so the incoming heading always
+      // clears the fixed 80px header at its reading position. The
+      // outgoing fade (t 0.25-0.55) therefore only begins once the
+      // outgoing bottom has scrolled up to ~30% (near the top of the
+      // screen), never while it is being read in the middle.
+      // Hero->About is the reference pace and is unchanged (sticky stage,
+      // 0.30H plateau + 0.5H travel). About->Work is timed in Fix 4 below
+      // (sticky outgoing has no travelling bottom). Contact's incoming
+      // top is the button's equivalent doc top at rest (maxScroll + its
+      // fixed viewport top); it stays covered by main until late, so it
+      // is never pre-shown.
       const sy = window.scrollY || window.pageYOffset || 0
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - H)
       const topOf = (el) => {
         const r = docRect(el, sy)
         return r ? r.y : 0
       }
+      const bottomOf = (el) => topOf(el) + (el ? el.offsetHeight : 0)
+      const firstOf = (sel) => document.querySelector(sel)
+      const lastOf = (sel) => [...document.querySelectorAll(sel)].pop()
       const seq = (start, len, prevEnd) => {
         const gap = prevEnd < 0 ? 1 : H * 0.12
         const s = Math.max(start, prevEnd + gap)
@@ -272,20 +277,30 @@ export default function CleanMorphStage({ onFallback }) {
       }
       const flow = (nextEl, offsetH, prevEnd) =>
         seq(topOf(nextEl) - H * offsetH, H * (offsetH - 0.3), prevEnd)
+      const timed = (outBottomDoc, inTopDoc, headingEl, prevEnd) => {
+        const start = outBottomDoc - H * 0.45
+        const endV = Math.min(inTopDoc - H * 0.3, headingEl ? topOf(headingEl) - 95 : Infinity)
+        return seq(start, Math.max(1, endV - start), prevEnd)
+      }
       const projectsSec = document.getElementById('projects')
       let prevEnd = -1
       const eAbout = seq(H * 0.3, H * 0.5, prevEnd)
       prevEnd = eAbout.end
       const eWork = flow(projectsSec, 1.0, prevEnd)
       prevEnd = eWork.end
-      const eExp = flow(expSec, 1.0, prevEnd)
+      // Work->Experience outgoing bottom: the sticky MediCheck card's
+      // visual bottom is pinned to the Projects section bottom (= the
+      // Experience section top, adjacent in flow) once it sticks, which
+      // is the position the 45% rule measures.
+      const eExp = timed(topOf(expSec), topOf(firstOf('#experience [data-timeline] article')), expSec?.querySelector('h2'), prevEnd)
       prevEnd = eExp.end
-      const eSkills = flow(skillsSec, 1.0, prevEnd)
+      const eSkills = timed(bottomOf(lastOf('#experience [data-timeline] article')), topOf(firstOf('[data-skill-group]')), skillsSec?.querySelector('h2'), prevEnd)
       prevEnd = eSkills.end
-      const eCerts = flow(certsSec, 1.0, prevEnd)
+      const eCerts = timed(bottomOf(lastOf('[data-skill-group]')), topOf(firstOf('[data-cert-tile]')), certsSec?.querySelector('h2'), prevEnd)
       prevEnd = eCerts.end
-      const contactStart = Math.max(maxScroll - H * 0.5, prevEnd + H * 0.12)
-      const eContact = { start: contactStart, len: Math.max(1, maxScroll - contactStart) }
+      const btnEl = document.getElementById('contact-morph-btn')
+      const btnDocTop = maxScroll + (btnEl ? btnEl.getBoundingClientRect().top : 0)
+      const eContact = timed(bottomOf(lastOf('[data-cert-tile]')), btnDocTop, null, prevEnd)
 
       COMPONENTS[0].entry = null
       COMPONENTS[1].entry = eAbout
@@ -332,8 +347,24 @@ export default function CleanMorphStage({ onFallback }) {
         const e = COMPONENTS[n].entry
         if (e) goal += clamp((sy - e.start) / e.len)
       }
-      sm = sm === null ? goal : sm + (goal - sm) * (1 - Math.exp(-14 * dt))
-      if (Math.abs(goal - sm) < 0.0005) sm = goal
+      // Scroll-stop snap: progress is scroll-linked, so stopping inside a
+      // seam would otherwise freeze a half-morph on screen forever. When
+      // the scroll position has not changed for 50ms and the goal is
+      // fractional, ease visually to the nearer end of that seam (page
+      // does not move) and latch there until scrolling resumes.
+      // 50ms detection + exp(-22dt) settle from 0.5 to <0.002 is ~300ms.
+      if (sy !== lastSySeen) {
+        lastSySeen = sy
+        lastSyT = now
+        snapTarget = null
+      }
+      if (snapTarget === null && Math.abs(goal - Math.round(goal)) > 0.001 && now - lastSyT > 50) {
+        snapTarget = Math.round(goal)
+      }
+      const effGoal = snapTarget !== null ? snapTarget : goal
+      const k = snapTarget !== null ? 22 : 14
+      sm = sm === null ? goal : sm + (effGoal - sm) * (1 - Math.exp(-k * dt))
+      if (Math.abs(effGoal - sm) < 0.002) sm = effGoal
 
       const i = Math.min(COMPONENTS.length - 2, Math.floor(sm))
       const t = sm - i
