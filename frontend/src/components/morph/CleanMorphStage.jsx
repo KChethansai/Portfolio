@@ -286,7 +286,13 @@ export default function CleanMorphStage({ onFallback }) {
       let prevEnd = -1
       const eAbout = seq(H * 0.3, H * 0.5, prevEnd)
       prevEnd = eAbout.end
-      const eWork = flow(projectsSec, 1.0, prevEnd)
+      // About->Work (Fix 4): 0.5H travel like Hero->About (top-0.8H to
+      // top-0.3H). Its outgoing box is sticky (no travelling bottom), so
+      // it is timed by the incoming card top; the long static About
+      // plateau was caused by the 360vh track (see track div) and is
+      // shortened with it, keeping total About->Projects travel
+      // (plateau + seam) comparable to Hero->About.
+      const eWork = flow(projectsSec, 0.8, prevEnd)
       prevEnd = eWork.end
       // Work->Experience outgoing bottom: the sticky MediCheck card's
       // visual bottom is pinned to the Projects section bottom (= the
@@ -557,7 +563,7 @@ export default function CleanMorphStage({ onFallback }) {
   }
 
   return (
-    <div ref={trackRef} id="cm-track" className="relative h-[360vh] w-full bg-bg">
+    <div ref={trackRef} id="cm-track" className="relative h-[300vh] w-full bg-bg">
       {/* Resting menu anchors — lenis scrollTo uses offset 0 for data-morph-anchor */}
       <div ref={(el) => { anchorRefs.current[0] = el }} id="top" data-morph-anchor aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-px" />
       <div ref={(el) => { anchorRefs.current[1] = el }} id="about" data-morph-anchor aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-px" />
