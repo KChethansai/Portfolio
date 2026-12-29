@@ -69,9 +69,9 @@ export default function App() {
             </>
           )}
           <Projects morphLead={morphActive} />
+          <Experience />
           <Skills />
           <Certificates />
-          <Experience />
           <Marquee />
         </main>
       </div>

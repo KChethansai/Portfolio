@@ -4,9 +4,10 @@ import { scrollTo } from '@/lib/lenis'
 import { facts, profile } from '@/lib/data'
 
 // ---------------------------------------------------------------------------
-// Clean WebGL2 SDF glass shader — verbatim core from clean-morph-reference.html
-// plus uVis (Fix 1: exact #121212 Hero rest) and uAlphaMode (Fix 4: transparent
-// seam overlay for Kanvora -> Skills -> Certificates -> Experience -> Contact).
+// Clean WebGL2 SDF glass shader — based on clean-morph-reference.html, toned
+// down slightly for calmer motion, plus uVis (exact #121212 Hero rest) and
+// uAlphaMode (transparent seam overlay for MediCheck -> Experience -> Skills
+// -> Certificates -> Contact).
 // ---------------------------------------------------------------------------
 const vs = `#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`
@@ -18,7 +19,7 @@ out vec4 o;
 float box(vec2 p,vec4 b,float r){vec2 q=abs(p-b.xy)-b.zw+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 float map(vec2 p){
- float k=.01+uM*72.,d=1e5;
+ float k=.01+uM*48.,d=1e5;
  for(int i=0;i<4;i++)d=smin(d,box(p,uB[i],uRad[i]),k);
  for(int i=0;i<12;i++)if(uD[i].z>.5)d=smin(d,length(p-uD[i].xy)-uD[i].z,k*.6+.01);
  return d;
@@ -34,15 +35,15 @@ void main(){
  float soft=smoothstep(.2,0.,abs(r.y+.55))+.7*smoothstep(.12,0.,abs(r.x-.6));
  vec2 q=p-uP.xy;float spot=uP.z>.5?exp(-dot(q,q)/30000.):0.;
  vec3 col=vec3(mix(.125,.09,p.y/uR.y))+fr*.09+.035*spot;
- col=mix(col,vec3(.045+.62*soft+.22*fr),uM*clamp(fr*1.4+soft*.5,0.,1.));
+ col=mix(col,vec3(.045+.42*soft+.16*fr),uM*clamp(fr*1.1+soft*.35,0.,1.));
  float sw=(p.x+p.y*.6-mix(-300.,uR.x+uR.y*.6+300.,uS))/70.;
- col+=.2*uM*exp(-sw*sw);
+ col+=.11*uM*exp(-sw*sw);
  vec2 sun=normalize(vec2(-.5,-.85));
  float lit=pow(max(dot(g,sun),0.),3.)+.5*pow(max(dot(-g,sun),0.),3.);
  vec3 spec=.5+.5*cos(6.2831*(vec3(0.,.33,.67)+(p.x+p.y)/700.+uS));
- col+=(1.-smoothstep(0.,1.3,abs(d+1.)))*(.06+.34*lit+.45*spot+uM*.7*spec);
+ col+=(1.-smoothstep(0.,1.3,abs(d+1.)))*(.06+.34*lit+.45*spot+uM*.35*spec);
  float ring=1.-smoothstep(.2,1.4,abs(mod(d-uS*96.,24.)-12.));
- float ringA=step(3.,d)*ring*exp(-max(d,0.)/80.)*uM*.24+exp(-max(d,0.)/30.)*uM*.06;
+ float ringA=step(3.,d)*ring*exp(-max(d,0.)/72.)*uM*.11+exp(-max(d,0.)/26.)*uM*.025;
  float shapeA=clamp(.5-d,0.,1.);
  vec3 bg=vec3(.0706)+ringA;
  vec3 solidRgb=mix(vec3(.0706),mix(bg,col,shapeA),uVis);
@@ -109,10 +110,10 @@ function MaskedWords({ text }) {
 /**
  * Single persistent WebGL2 glass canvas driving the entire portfolio flow:
  *   1. Hero (exact #121212 rest) -> About -> real MarketForge card (opaque)
- *   2. Seam 1: Kanvora card -> 4 Skill group panels (transparent overlay)
- *   3. Seam 2: 4 Skill groups -> Certificate tiles
- *   4. Seam 3: Certificate tiles -> Experience timeline rail
- *   5. Seam 4: Timeline end -> Contact button -> Footer
+ *   2. Seam 1: MediCheck card -> Experience timeline rail (transparent overlay)
+ *   3. Seam 2: Experience timeline end -> 4 Skill group panels
+ *   4. Seam 3: 4 Skill groups -> Certificate tiles
+ *   5. Seam 4: Certificate tiles -> Contact button -> Footer
  *
  * One canvas, one GSAP ticker, zero React state per frame, targets measured
  * from real DOM rectangles on mount/resize/font load.
@@ -228,11 +229,11 @@ export default function CleanMorphStage({ onFallback }) {
 
       const sy = window.scrollY || window.pageYOffset || 0
       mfEl = document.getElementById('project-marketforge')
-      const kvEl = document.getElementById('project-kanvora')
-      const skillsSec = document.getElementById('skills')
-      const certsSec = document.getElementById('badges')
+      const mcEl = document.getElementById('project-ai-health')
       expSec = document.getElementById('experience')
       railEl = document.querySelector('[data-timeline-rail]')
+      const skillsSec = document.getElementById('skills')
+      const certsSec = document.getElementById('badges')
       contactBtn = document.getElementById('contact-morph-btn')
       footerEl = document.getElementById('contact')
       skillEls = Array.from(document.querySelectorAll('[data-skill-group]'))
@@ -262,76 +263,73 @@ export default function CleanMorphStage({ onFallback }) {
 
       // Measure the 4 seam transitions from real DOM element rectangles!
       seams = []
-      const kvRect = docRect(kvEl, sy)
+      const mcRect = docRect(mcEl, sy)
+      const railRect = docRect(railEl, sy)
       const skillRects = skillEls.map((el) => docRect(el, sy)).filter(Boolean)
       const certRects = certEls.map((el) => docRect(el, sy)).filter(Boolean)
-      const railRect = docRect(railEl, sy)
+      const expTop = expSec ? docRect(expSec, sy).y : 0
       const skillsTop = skillsSec ? docRect(skillsSec, sy).y : 0
       const certsTop = certsSec ? docRect(certsSec, sy).y : 0
-      const expTop = expSec ? docRect(expSec, sy).y : 0
-      const expBottom = expSec ? expTop + docRect(expSec, sy).h : 0
       const maxDocScroll = Math.max(1, document.documentElement.scrollHeight - H)
 
-      // Seam 0: Kanvora card -> 4 Skill group panels
-      if (kvRect && skillRects.length >= 4) {
-        const start = Math.max(scrollMax + 80, kvRect.y + kvRect.h - H * 0.78)
-        const end = Math.min(start + H * 0.9, Math.max(start + 260, skillsTop - H * 0.14))
-        seams.push({
-          start,
-          end,
-          src: [kvRect],
-          dst: skillRects.slice(0, 4).map((r) => ({ ...r, r: 6 })),
-          dir: 1,
-          revealEls: skillEls,
-        })
-      }
-
-      // Seam 1: 4 Skill group panels -> Certificate tiles
-      if (skillRects.length >= 4 && certRects.length >= 4) {
-        const lastSkillBottom = Math.max(...skillRects.map((r) => r.y + r.h))
-        const start = Math.max(0, lastSkillBottom - H * 0.85)
-        const end = Math.min(start + H * 0.9, Math.max(start + 260, certsTop - H * 0.12))
-        seams.push({
-          start,
-          end,
-          src: skillRects.slice(0, 4).map((r) => ({ ...r, r: 6 })),
-          dst: certRects.slice(0, 4).map((r) => ({ ...r, r: 2 })),
-          dir: -1,
-          revealEls: certEls,
-        })
-      }
-
-      // Seam 2: Certificate tiles -> Experience timeline rail
-      if (certRects.length >= 4 && railRect) {
-        const lastCertBottom = Math.max(...certRects.map((r) => r.y + r.h))
-        const start = Math.max(0, lastCertBottom - H * 0.85)
-        const end = Math.min(start + H * 0.9, Math.max(start + 260, expTop - H * 0.12))
-        const tailCerts = certRects.slice(-4).map((r) => ({ ...r, r: 2 }))
+      // Seam 0: MediCheck card -> Experience timeline rail
+      if (mcRect && railRect) {
+        const start = Math.max(scrollMax + 80, expTop - H * 0.68)
+        const end = Math.max(start + 220, expTop - H * 0.12)
         const targetRail = [{ x: railRect.x - 1, y: railRect.y, w: 6, h: Math.min(railRect.h, H * 0.55), r: 3 }]
         seams.push({
           start,
           end,
-          src: tailCerts,
+          src: [{ ...mcRect, r: 0 }],
           dst: targetRail,
           dir: 1,
           revealEls: railEl ? [railEl] : [],
         })
       }
 
-      // Seam 3: Experience timeline end -> Contact button -> Footer
-      if (railRect && footerEl) {
-        const btnR = contactBtn ? contactBtn.getBoundingClientRect() : null
-        const footTop = H - footerEl.offsetHeight
-        const btnScreen = btnR
-          ? { x: btnR.left, y: btnR.top, w: btnR.width, h: btnR.height, r: Math.min(22, btnR.height / 2) }
-          : { x: W / 2 - 110, y: Math.max(96, footTop + 48), w: 220, h: 48, r: 24 }
-        const start = Math.max(0, expBottom - H * 0.95)
-        const end = Math.min(maxDocScroll, start + H * 0.92)
+      // Seam 1: Experience timeline end -> 4 Skill group panels
+      if (railRect && skillRects.length >= 4) {
+        const start = Math.max(0, skillsTop - H * 0.72)
+        const end = Math.max(start + 220, skillsTop - H * 0.12)
         const railTip = [{ x: railRect.x - 4, y: railRect.y + railRect.h - 24, w: 12, h: 24, r: 6 }]
         seams.push({
           start,
           end,
           src: railTip,
+          dst: skillRects.slice(0, 4).map((r) => ({ ...r, r: 6 })),
+          dir: -1,
+          revealEls: skillEls,
+        })
+      }
+
+      // Seam 2: 4 Skill group panels -> Certificate tiles
+      if (skillRects.length >= 4 && certRects.length >= 4) {
+        const start = Math.max(0, certsTop - H * 0.68)
+        const end = Math.max(start + 220, certsTop - H * 0.18)
+        seams.push({
+          start,
+          end,
+          src: skillRects.slice(0, 4).map((r) => ({ ...r, r: 6 })),
+          dst: certRects.slice(0, 4).map((r) => ({ ...r, r: 2 })),
+          dir: 1,
+          revealEls: certEls,
+        })
+      }
+
+      // Seam 3: Certificate tiles -> Contact button -> Footer
+      if (certRects.length >= 4 && footerEl) {
+        const btnR = contactBtn ? contactBtn.getBoundingClientRect() : null
+        const footTop = H - footerEl.offsetHeight
+        const btnScreen = btnR
+          ? { x: btnR.left, y: btnR.top, w: btnR.width, h: btnR.height, r: Math.min(22, btnR.height / 2) }
+          : { x: W / 2 - 110, y: Math.max(96, footTop + 48), w: 220, h: 48, r: 24 }
+        const start = Math.max(0, maxDocScroll - H * 0.85)
+        const end = Math.max(start + 220, maxDocScroll - H * 0.08)
+        const tailCerts = certRects.slice(-4).map((r) => ({ ...r, r: 2 }))
+        seams.push({
+          start,
+          end,
+          src: tailCerts,
           dst: [{ x: btnScreen.x, y: btnScreen.y, w: btnScreen.w, h: btnScreen.h, r: btnScreen.r }],
           dir: -1,
           isContactSeam: true,
@@ -346,7 +344,7 @@ export default function CleanMorphStage({ onFallback }) {
     const fillMorphBuffers = (srcList, dstList, t, sy, dirSign, screenSpaceDst) => {
       const at = (list, i) => list[Math.min(i, list.length - 1)]
       const swirl = (x, y, m) => {
-        const q = dirSign * 0.4 * m
+        const q = dirSign * 0.04 * m
         const c = Math.cos(q)
         const s = Math.sin(q)
         const dx = x - W / 2
@@ -363,17 +361,20 @@ export default function CleanMorphStage({ onFallback }) {
         const ex = ease(clamp(k * 1.15))
         const ey = ease(k)
         const es = ease(clamp((k - 0.08) / 0.92))
-        const w = lerp(Araw.w, Zraw.w, es) * (1 - 0.24 * m)
-        const h = lerp(Araw.h, Zraw.h, es) * (1 - 0.32 * m)
-        const [x, y] = swirl(lerp(Araw.x + Araw.w / 2, Zraw.x + Zraw.w / 2, ex), lerp(Ay + Araw.h / 2, Zy + Zraw.h / 2, ey), m)
+        const w = lerp(Araw.w, Zraw.w, es) * (1 - 0.1 * m)
+        const h = lerp(Araw.h, Zraw.h, es) * (1 - 0.14 * m)
+        let [x, y] = swirl(lerp(Araw.x + Araw.w / 2, Zraw.x + Zraw.w / 2, ex), lerp(Ay + Araw.h / 2, Zy + Zraw.h / 2, ey), m)
+        const minX = w / 2 + 12
+        const maxX = Math.max(minX, W - w / 2 - 12)
+        x = Math.min(maxX, Math.max(minX, x))
         B.set([x, y, w / 2, h / 2], i * 4)
-        Rad[i] = Math.min(lerp(Araw.r || 0, Zraw.r || 0, es) + 90 * m, Math.max(1, w / 2), Math.max(1, h / 2))
+        Rad[i] = Math.min(lerp(Araw.r || 0, Zraw.r || 0, es) + 32 * m, Math.max(1, w / 2), Math.max(1, h / 2))
       }
       for (let j = 0; j < 12; j++) {
         const k = ease(t)
         const m = Math.sin(Math.PI * k)
-        const g = (j / 12) * Math.PI * 2 + dirSign * k * 2.4
-        D.set([W / 2 + Math.cos(g) * m * W * 0.43, H / 2 + Math.sin(g) * m * H * 0.41, m * (j % 2 ? 5 : 11)], j * 3)
+        const g = (j / 12) * Math.PI * 2 + dirSign * k * 1.4
+        D.set([W / 2 + Math.cos(g) * m * W * 0.26, H / 2 + Math.sin(g) * m * H * 0.24, m * (j % 2 ? 2 : 4.5)], j * 3)
       }
     }
 
@@ -387,7 +388,7 @@ export default function CleanMorphStage({ onFallback }) {
 
       const at = (s, i) => L[s][Math.min(i, L[s].length - 1)]
       const swirl = (x, y, m) => {
-        const q = (a % 2 ? -1 : 1) * 0.4 * m
+        const q = (a % 2 ? -1 : 1) * 0.22 * m
         const c = Math.cos(q)
         const s = Math.sin(q)
         const dx = x - W / 2
@@ -402,17 +403,17 @@ export default function CleanMorphStage({ onFallback }) {
         const ex = ease(clamp(k * 1.15))
         const ey = ease(k)
         const es = ease(clamp((k - 0.08) / 0.92))
-        const w = lerp(A.w, Z.w, es) * (1 - 0.24 * m)
-        const h = lerp(A.h, Z.h, es) * (1 - 0.32 * m)
+        const w = lerp(A.w, Z.w, es) * (1 - 0.12 * m)
+        const h = lerp(A.h, Z.h, es) * (1 - 0.16 * m)
         const [x, y] = swirl(lerp(A.x + A.w / 2, Z.x + Z.w / 2, ex), lerp(A.y + A.h / 2, Z.y + Z.h / 2, ey), m)
         B.set([x, y, w / 2, h / 2], i * 4)
-        Rad[i] = Math.min(lerp(A.r, Z.r, es) + 90 * m, w / 2, h / 2)
+        Rad[i] = Math.min(lerp(A.r, Z.r, es) + 45 * m, w / 2, h / 2)
       }
       for (let j = 0; j < 12; j++) {
         const k = ease(t)
         const m = Math.sin(Math.PI * k)
-        const g = (j / 12) * Math.PI * 2 + (a % 2 ? -1 : 1) * k * 2.4
-        D.set([W / 2 + Math.cos(g) * m * W * 0.43, H / 2 + Math.sin(g) * m * H * 0.41, m * (j % 2 ? 5 : 11)], j * 3)
+        const g = (j / 12) * Math.PI * 2 + (a % 2 ? -1 : 1) * k * 1.6
+        D.set([W / 2 + Math.cos(g) * m * W * 0.34, H / 2 + Math.sin(g) * m * H * 0.32, m * (j % 2 ? 2.5 : 6)], j * 3)
       }
 
       boxes.forEach((bs, s) =>
@@ -539,7 +540,7 @@ export default function CleanMorphStage({ onFallback }) {
         hideTopBoxes()
       }
 
-      // 2. Check the 4 transparent seam morphs (Kanvora->Skills->Certs->Exp->Contact).
+      // 2. Check the 4 transparent seam morphs (MediCheck->Exp->Skills->Certs->Contact).
       let activeIdx = -1
       const alpha = 1 - Math.exp(-8 * dt)
       for (let i = 0; i < seams.length; i++) {
@@ -658,8 +659,8 @@ export default function CleanMorphStage({ onFallback }) {
         style={{ zIndex: 5 }}
       />
 
-      <div id="cm-stage" className="sticky top-0 h-[100vh] w-full overflow-hidden">
-        <div ref={textRef} id="cm-text" className="relative z-30 h-full w-full">
+      <div id="cm-stage" className="pointer-events-none sticky top-0 z-30 h-[100vh] w-full overflow-hidden">
+        <div ref={textRef} id="cm-text" className="pointer-events-none relative z-30 h-full w-full">
           {/* Scene 0: Hero */}
           <section ref={registerBox(0, 0)} aria-labelledby="hero-heading" className="cm-box cm-big">
             <h1 id="hero-heading" aria-label={HERO_TITLE} className="cm-h max-w-[18ch]">

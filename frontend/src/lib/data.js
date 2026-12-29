@@ -218,9 +218,9 @@ export const badges = certifications
 export const nav = [
   { label: 'About', href: '#about', index: '01' },
   { label: 'Projects', href: '#projects', index: '02' },
-  { label: 'Skills', href: '#skills', index: '03' },
-  { label: 'Badges', href: '#badges', index: '04' },
-  { label: 'Experience', href: '#experience', index: '05' },
+  { label: 'Experience', href: '#experience', index: '03' },
+  { label: 'Skills', href: '#skills', index: '04' },
+  { label: 'Badges', href: '#badges', index: '05' },
   { label: 'Contact', href: '#contact', index: '06' },
 ]
 
