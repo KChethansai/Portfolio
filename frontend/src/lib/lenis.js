@@ -62,7 +62,12 @@ export function scrollTo(target, options = {}) {
   const isFixedFooter = getComputedStyle(el).position === 'fixed'
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
   const dest = isFixedFooter ? maxScroll : el
-  const offset = el.hasAttribute('data-morph-anchor') || isFixedFooter ? 0 : -72
+  let offset = el.hasAttribute('data-morph-anchor') || isFixedFooter ? 0 : -72
+  // In morph mode, land Badges in the rest plateau after the Flip seam
+  // instead of mid-seam (the -72 offset lands inside the seam).
+  if (el.id === 'badges' && document.getElementById('cm-track')) {
+    offset = Math.round(window.innerHeight * 0.16)
+  }
   if (lenis) {
     lenis.scrollTo(dest, {
       offset,
