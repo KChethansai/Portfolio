@@ -19,12 +19,16 @@ export const COMPONENTS = [
     id: 'about',
     name: 'Shutter',
     k: 10,
-    move: (r, m, j) => {
+    // Shutter, damped for composition: the live shape is ONE box (see
+    // CleanMorphStage slot mapping), so the old per-j vertical fan-out
+    // (±3.5/8 of height) only ever applied its j=0 slice — a shape torn
+    // to a sliver at the top and flung sideways. The travelling shape
+    // now stays a coherent box: it narrows moderately mid-flight and
+    // settles back to exact About geometry at m = 0.
+    move: (r, m) => {
       const h = r.h
-      r.h += (h / 11 - r.h) * m
-      r.y += ((j - 3.5) * h) / 8 * m
-      r.x += (j % 2 ? 1 : -1) * innerWidth * 0.035 * m
-      r.r *= 1 - 0.5 * m
+      r.h += (h * 0.45 - r.h) * m
+      r.r *= 1 - 0.35 * m
     },
     select: '[data-morph-card="about"]',
     radius: 72,

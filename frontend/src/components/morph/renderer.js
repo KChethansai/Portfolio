@@ -32,22 +32,24 @@ void main(){
  float fr=pow(1.-clamp(n.z,0.,1.),1.6);
  float soft=smoothstep(.2,0.,abs(r.y+.55))+.7*smoothstep(.12,0.,abs(r.x-.6));
  vec2 q=p-uP.xy;float spot=uP.z>.5?exp(-dot(q,q)/30000.):0.;
- vec3 col=vec3(mix(.098,.078,p.y/uR.y))+fr*.06+.02*spot;
- col=mix(col,vec3(.045+.38*soft+.13*fr),uM*clamp(fr*1.4+soft*.5,0.,1.));
- float sw=(p.x+p.y*.6-mix(-300.,uR.x+uR.y*.6+300.,uS))/70.;
- col+=.08*uM*exp(-sw*sw);
+ // Restrained glass: modest brightness lift over --bg, gentle fresnel
+ // and sunlit edge, no sweeping highlight band, no rainbow specular.
+ vec3 col=vec3(mix(.098,.078,p.y/uR.y))+fr*.03+.015*spot;
+ col=mix(col,vec3(.045+.19*soft+.07*fr),uM*clamp(fr*1.1+soft*.45,0.,1.));
  vec2 sun=normalize(vec2(-.5,-.85));
  float lit=pow(max(dot(g,sun),0.),3.)+.5*pow(max(dot(-g,sun),0.),3.);
  vec3 spec=.5+.5*cos(6.2831*(vec3(0.,.33,.67)+(p.x+p.y)/700.+uS));
- col+=(1.-smoothstep(0.,1.3,abs(d+1.)))*(.05+.22*lit+.25*spot+uM*.35*spec);
+ col+=(1.-smoothstep(0.,1.3,abs(d+1.)))*(.04+.11*lit+.16*spot+uM*.16*spec);
  col=mix(col,vec3(.0706,.0706,.0706),uBgA*.6);
  float dotA=0.;
  for(int i=0;i<12;i++)if(uD[i].z>.5&&length(p-uD[i].xy)<uD[i].z*1.5+.6)dotA=max(dotA,clamp(.5-dotD(p,i),0.,1.));
  col=mix(col,vec3(.93,.95,.98),dotA*clamp(uM*1.3+.2,0.,1.));
- float ring=1.-smoothstep(.2,1.4,abs(mod(d-uS*96.,24.)-12.));
- vec3 bg=vec3(.0706)+step(3.,d)*ring*exp(-max(d,0.)/80.)*uM*.11+exp(-max(d,0.)/30.)*uM*.03;
+ // One soft contour band hugging the shapes (was: repeating rings every
+ // 24px of SDF distance, i.e. concentric wireframe across the viewport).
+ float contour=1.-smoothstep(.5,3.5,abs(d-6.));
+ vec3 bg=vec3(.0706)+contour*exp(-max(d,0.)/26.)*uM*.05+exp(-max(d,0.)/30.)*uM*.02;
  float shapeA=clamp(.5-d,0.,1.);
- float maskA=clamp(shapeA+.55*exp(-max(d,0.)/22.),0.,1.);
+ float maskA=clamp(shapeA+.4*exp(-max(d,0.)/22.),0.,1.);
  o=vec4(mix(bg,col,shapeA),mix(1.,maskA,uBgA));
 }`
 

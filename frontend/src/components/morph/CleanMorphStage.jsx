@@ -150,7 +150,11 @@ export default function CleanMorphStage({ onFallback }) {
         color: el.style.color,
         borders: (borderMap.get(el) || []).map((a) => [a, a.style.borderColor]),
         pe: el.style.pointerEvents,
-        kids: [...el.children].map((k) => [k, k.style.opacity]),
+        // ALL descendants, not just direct children: seam text fades are
+        // applied per-descendant (below). Fading only direct children
+        // left nested spans (the masked hero title) at inherited
+        // opacity — the large translucent ghost behind incoming scenes.
+        kids: [...el.querySelectorAll('*')].map((k) => [k, k.style.opacity]),
         lastV: -1,
       })
       el.style.boxShadow = 'none'
@@ -433,16 +437,21 @@ export default function CleanMorphStage({ onFallback }) {
         }
       }
       if (live) {
-        // Seam text windows: outgoing stays full until t = 0.25 and is gone
-        // by 0.55; incoming starts at 0.45 and is full by 0.75. The 0.45–0.55
-        // crossfade means no stretch of scrolling shows an empty screen.
+        // Seam text windows — a short, ordered hand-off, never a long
+        // overlap where both scenes compete: outgoing stays full until
+        // t = 0.30 and is fully gone by 0.55; incoming begins only at
+        // 0.55 (after the outgoing text has cleared) and is full by
+        // 0.80. Between the windows the glass shape alone carries the
+        // transition. Opacity is applied to EVERY descendant: fading
+        // only direct children left nested spans (masked titles) at
+        // inherited opacity, producing the large translucent ghosts.
         ;[A, Z].forEach((c, side) => {
-          const v = side === 0 ? clamp(1 - (t - 0.25) / 0.3) : clamp((t - 0.45) / 0.3)
+          const v = side === 0 ? clamp(1 - (t - 0.3) / 0.25) : clamp((t - 0.55) / 0.25)
           c.cards.forEach((el) => {
             const rec = touched.get(el)
             if (!rec || Math.abs(rec.lastV - v) < 0.01) return
             rec.lastV = v
-            ;[...el.children].forEach((k) => {
+            rec.kids.forEach(([k]) => {
               k.style.opacity = `${v}`
             })
           })
@@ -503,8 +512,25 @@ export default function CleanMorphStage({ onFallback }) {
       const a = pick(A, 'out').map(rectOf)
       const z = pick(Z, 'in').map(rectOf)
       const M = Math.pow(Math.sin(Math.PI * t), 1.25)
+      // Shape slots = the ACTUAL departing/arriving boxes, paired 1:1.
+      // The old mapping always filled all 8 shader slots by clamping
+      // the index into each side's card list, duplicating single-box
+      // scenes (Hero, About, Contact button) into up to 8 near-identical
+      // capsules with per-slot stagger — the stacked horizontal
+      // outlines. Now: N = max(len(a), len(z)) real shapes (1 for
+      // hero/about/contact seams, = card count for work/experience/
+      // skills/certificates), remaining slots parked far offscreen with
+      // zero radius so the SDF union ignores them. Endpoints are exact
+      // (k = 0/1 reproduce source/destination rects) and move() is
+      // unchanged, returning to exact geometry at m = 0.
+      const N = Math.max(1, Math.min(8, Math.max(a.length, z.length)))
       const shapeRects = []
       for (let j = 0; j < 8; j++) {
+        if (j >= N) {
+          B.set([-10000, -10000, 0, 0], j * 4)
+          Rad[j] = 0
+          continue
+        }
         const p = a[Math.min(j, a.length - 1)]
         const q = z[Math.min(j, z.length - 1)]
         const k = clamp((t - j * 0.025) / 0.82)
@@ -516,14 +542,21 @@ export default function CleanMorphStage({ onFallback }) {
         B.set([r.x, r.y, Math.max(r.w, 2) / 2, Math.max(r.h, 2) / 2], j * 4)
         Rad[j] = Math.max(0, Math.min(r.r, r.w / 2, r.h / 2))
       }
-      // Round beads orbit their own morph shapes (over the fading
-      // participant cards), never the page centre — so they stay off
-      // readable headings/body text outside the morph path.
+      // Beads: fewer (6, shader slots 6-11 parked), smaller, hugging
+      // their own shape's bounds (radius capped relative to the shape
+      // instead of 0.38 * max(w,h), which threw a 1160px-wide hero box's
+      // beads ~440px off-shape across the text). Deterministic in t,
+      // so reversing scroll retraces the same orbit; size follows M
+      // (morph intensity), vanishing at rest.
       for (let j = 0; j < 12; j++) {
-        const s = shapeRects[j % 8]
+        if (j >= 6 || !shapeRects.length) {
+          D.set([0, 0, 0], j * 3)
+          continue
+        }
+        const s = shapeRects[j % shapeRects.length]
         const g = t * 6.283 + j * 1.7
-        const rad = Math.max(s.w, s.h) * 0.38
-        D.set([s.x + Math.cos(g) * rad, s.y + Math.sin(g) * rad * 0.6, M * (j % 2 ? 3 : 5)], j * 3)
+        const rad = Math.min(Math.max(s.w, s.h) * 0.22, 110)
+        D.set([s.x + Math.cos(g) * rad * 0.7, s.y + Math.sin(g) * rad * 0.45, M * (j % 2 ? 2.5 : 4)], j * 3)
       }
       renderer.draw({ M, S: t, K: Z.k, BgA: Z.id === 'contact' ? 1 : 0, B, Rad, D, P: ptr })
     }
