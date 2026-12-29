@@ -88,6 +88,7 @@ export default function Preloader() {
       window.clearTimeout(capTimer)
       clearHero()
       markDone()
+      window.dispatchEvent(new CustomEvent('portfolio:preloader-done'))
       unlock()
       setVisible(false)
     }
@@ -101,26 +102,25 @@ export default function Preloader() {
       exitTl = gsap.timeline({ onComplete: complete })
       exitTl
         .to([body, winChrome].filter(Boolean), { opacity: 0, y: -4, duration: 0.28, ease: 'power2.in' }, 0)
-        // Morph the glass window itself outward into the Hero region & dissolve into #121212
+        // Morph the glass window itself outward (compositor-only transform/opacity)
         .to(
           win,
           {
             scaleX: Math.min(1.85, (window.innerWidth * 0.92) / (win.offsetWidth || 520)),
             scaleY: Math.min(1.75, (window.innerHeight * 0.72) / (win.offsetHeight || 280)),
-            borderRadius: 4,
-            borderColor: 'rgba(42, 42, 42, 0)',
-            backgroundColor: 'rgba(18, 18, 18, 0)',
-            duration: 0.7,
+            opacity: 0,
+            duration: 0.65,
             ease: 'power3.inOut',
           },
           0.1,
         )
-        .to(root, { backgroundColor: 'rgba(18, 18, 18, 0)', duration: 0.6, ease: 'power2.out' }, 0.16)
+        .to(root, { opacity: 0, duration: 0.55, ease: 'power2.out' }, 0.16)
       // Static hero ([data-line-inner] present): Hero.jsx line/fade reveals
       // own the heading and CTAs — one reveal system per element. Morph hero:
-      // this handoff is the only reveal, finished within 300 ms each.
+      // skip if deep-linked via initial hash so we never clash with a seam.
       const staticHero = Boolean(heroHeading?.querySelector('[data-line-inner]'))
-      if (heroHeading && !staticHero) {
+      const atTop = (window.scrollY || 0) <= 40
+      if (heroHeading && !staticHero && atTop) {
         exitTl.fromTo(
           heroHeading,
           { y: 12, opacity: 0 },
@@ -128,7 +128,7 @@ export default function Preloader() {
           0.26,
         )
       }
-      if (heroCtas && !staticHero) {
+      if (heroCtas && !staticHero && atTop) {
         exitTl.fromTo(
           heroCtas,
           { y: 8, opacity: 0 },
@@ -230,7 +230,7 @@ export default function Preloader() {
       <div
         ref={winRef}
         className="w-full max-w-[520px] overflow-hidden border border-[#2A2A2A] bg-[#1A1A1A]"
-        style={{ borderRadius: 12, willChange: 'transform, background-color, border-color, border-radius' }}
+        style={{ borderRadius: 12 }}
       >
         {/* Minimal glass title bar + 1px progress rule */}
         <div className="relative flex items-center justify-between border-b border-[#2A2A2A] px-4 py-3">

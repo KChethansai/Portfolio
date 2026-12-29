@@ -1,25 +1,25 @@
 import { useEffect, useState } from 'react'
+import { gsap } from '@/lib/gsap'
 import { navigateToTop } from '@/lib/lenis'
+import { scrollState } from '@/lib/scroll-state'
 import { profile } from '@/lib/data'
 
 export default function Header({ onMenu, menuOpen = false }) {
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
-    let raf = 0
-    const onScroll = () => {
-      if (raf) return
-      raf = requestAnimationFrame(() => {
-        raf = 0
-        setScrolled(window.scrollY > 24)
-      })
+    let last = false
+    const tick = () => {
+      const y = scrollState.limit > 1 ? scrollState.scroll : window.scrollY || 0
+      const next = y > 24
+      if (next !== last) {
+        last = next
+        setScrolled(next)
+      }
     }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      if (raf) cancelAnimationFrame(raf)
-      window.removeEventListener('scroll', onScroll)
-    }
+    tick()
+    gsap.ticker.add(tick)
+    return () => gsap.ticker.remove(tick)
   }, [])
 
   return (
@@ -50,7 +50,7 @@ export default function Header({ onMenu, menuOpen = false }) {
             <span className="mono transition-colors duration-300 group-hover:text-muted">Menu</span>
             <span aria-hidden="true" className="relative block h-3 w-5">
               <span className="absolute left-0 top-0 h-px w-5 bg-current transition-transform duration-300 group-hover:translate-x-1" />
-              <span className="absolute bottom-0 left-0 h-px w-3 bg-current transition-all duration-300 group-hover:w-5" />
+              <span className="absolute bottom-0 left-0 h-px w-5 origin-left scale-x-[0.6] bg-current transition-transform duration-300 group-hover:scale-x-100" />
             </span>
           </button>
         </div>

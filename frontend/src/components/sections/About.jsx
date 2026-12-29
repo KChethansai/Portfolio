@@ -54,7 +54,7 @@ export default function About() {
               className="display max-w-[24ch] text-[clamp(1.6rem,3.4vw,2.9rem)] leading-[1.18] tracking-[-0.02em] text-fg"
             >
               {WORDS.map((word, i) => (
-                <span key={i} data-word className="inline-block will-change-[opacity]">
+                <span key={i} data-word className="inline-block">
                   {word}
                   {i < WORDS.length - 1 ? '\u00A0' : ''}
                 </span>

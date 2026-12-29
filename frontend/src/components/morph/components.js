@@ -54,6 +54,7 @@ export const COMPONENTS = [
       r.r *= 1 - 0.7 * m
     },
     select: '#experience [data-timeline] article',
+    chrome: ['#experience [data-timeline-rail]', '#experience [data-timeline-progress]'],
   },
   {
     id: 'skills',
@@ -72,7 +73,7 @@ export const COMPONENTS = [
   {
     id: 'certificates',
     name: 'Flip',
-    k: 9,
+    k: 14,
     move: (r, m) => {
       r.w *= 1 - 0.82 * m
       r.h *= 1 + 0.07 * m
@@ -95,5 +96,6 @@ export const COMPONENTS = [
       r.r += (9 - r.r) * m
     },
     select: '#contact-morph-btn',
+    chrome: ['[data-marquee-chrome]'],
   },
 ]

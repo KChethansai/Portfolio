@@ -7,25 +7,27 @@ void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-
 
 const fs = `#version 300 es
 precision highp float;
-uniform vec2 uR;uniform float uDpr,uM,uS;uniform vec4 uB[8];uniform float uRad[8],uK,uBgA;uniform vec3 uD[12],uP;
+uniform vec2 uR;uniform float uDpr,uM,uS;uniform vec4 uB[8];uniform float uRad[8],uK,uBgA,uAtten;uniform vec3 uD[12],uP;uniform int uN,uDN;
 out vec4 o;
 float box(vec2 p,vec4 b,float r){vec2 q=abs(p-b.xy)-b.zw+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
-float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+float smin(float a,float b,float k){if(k<=0.001)return min(a,b);float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 // Orbiting beads are plain round dots (never glyph-like marks).
 float dotD(vec2 p,int i){
  vec2 q=p-uD[i].xy;
  return length(q)-uD[i].z;
 }
 float map(vec2 p){
- float k=.01+uM*uK,d=1e5;
- for(int i=0;i<8;i++)d=smin(d,box(p,uB[i],uRad[i]),k);
- for(int i=0;i<12;i++)if(uD[i].z>.5&&length(p-uD[i].xy)<uD[i].z*1.5+.6)d=smin(d,dotD(p,i),k*.6+.01);
+ float k=uM*uK,d=1e5;
+ for(int i=0;i<8;i++){if(i>=uN)break;d=smin(d,box(p,uB[i],uRad[i]),k);}
+ for(int i=0;i<12;i++){if(i>=uDN)break;if(uD[i].z>.5&&length(p-uD[i].xy)<uD[i].z*1.5+.6)d=smin(d,dotD(p,i),k*.6);}
  return d;
 }
 void main(){
  vec2 p=vec2(gl_FragCoord.x/uDpr,uR.y-gl_FragCoord.y/uDpr);
+ float aa=max(0.5,1.0/uDpr);
+ float eps=max(0.5,0.75/uDpr);
  float d=map(p);
- vec2 g=vec2(map(p+vec2(1,0))-d,map(p+vec2(0,1))-d);g/=max(length(g),1e-4);
+ vec2 g=vec2(map(p+vec2(eps,0.))-d,map(p+vec2(0.,eps))-d);g/=max(length(g),1e-4);
  float h=clamp(-d/mix(16.,38.,uM),0.,1.);
  vec3 n=normalize(vec3(g*(1.-h),sqrt(max(h*(2.-h),.02))));
  vec3 r=reflect(vec3(0,0,-1),n);
@@ -33,23 +35,23 @@ void main(){
  float soft=smoothstep(.2,0.,abs(r.y+.55))+.7*smoothstep(.12,0.,abs(r.x-.6));
  vec2 q=p-uP.xy;float spot=uP.z>.5?exp(-dot(q,q)/30000.):0.;
  // Restrained glass: modest brightness lift over --bg, gentle fresnel
- // and sunlit edge, no sweeping highlight band, no rainbow specular.
- vec3 col=vec3(mix(.098,.078,p.y/uR.y))+fr*.03+.015*spot;
- col=mix(col,vec3(.045+.19*soft+.07*fr),uM*clamp(fr*1.1+soft*.45,0.,1.));
+ // and sunlit edge, smoothly attenuated during high-velocity flings.
+ float effM=uM*uAtten;
+ vec3 col=vec3(mix(.098,.078,p.y/uR.y))+fr*.03*uAtten+.015*spot;
+ col=mix(col,vec3(.045+.19*soft+.07*fr),effM*clamp(fr*1.1+soft*.45,0.,1.));
  vec2 sun=normalize(vec2(-.5,-.85));
  float lit=pow(max(dot(g,sun),0.),3.)+.5*pow(max(dot(-g,sun),0.),3.);
  vec3 spec=.5+.5*cos(6.2831*(vec3(0.,.33,.67)+(p.x+p.y)/700.+uS));
- col+=(1.-smoothstep(0.,1.3,abs(d+1.)))*(.04+.11*lit+.16*spot+uM*.16*spec);
+ float rim=1.-smoothstep(0.,1.3*aa,abs(d+0.8*aa));
+ col+=rim*(.04+.11*lit+.16*spot+effM*.16*spec)*uAtten;
  col=mix(col,vec3(.0706,.0706,.0706),uBgA*.6);
  float dotA=0.;
- for(int i=0;i<12;i++)if(uD[i].z>.5&&length(p-uD[i].xy)<uD[i].z*1.5+.6)dotA=max(dotA,clamp(.5-dotD(p,i),0.,1.));
- col=mix(col,vec3(.93,.95,.98),dotA*clamp(uM*1.3+.2,0.,1.));
- // One soft contour band hugging the shapes (was: repeating rings every
- // 24px of SDF distance, i.e. concentric wireframe across the viewport).
+ for(int i=0;i<12;i++){if(i>=uDN)break;if(uD[i].z>.5&&length(p-uD[i].xy)<uD[i].z*1.5+.6)dotA=max(dotA,clamp((0.5*aa-dotD(p,i))/aa,0.,1.));}
+ col=mix(col,vec3(.93,.95,.98),dotA*clamp(effM*1.3,0.,1.));
  float contour=1.-smoothstep(.5,3.5,abs(d-6.));
- vec3 bg=vec3(.0706)+contour*exp(-max(d,0.)/26.)*uM*.05+exp(-max(d,0.)/30.)*uM*.02;
- float shapeA=clamp(.5-d,0.,1.);
- float maskA=clamp(shapeA+.4*exp(-max(d,0.)/22.),0.,1.);
+ vec3 bg=vec3(.0706)+contour*exp(-max(d,0.)/26.)*effM*.05+exp(-max(d,0.)/30.)*effM*.02;
+ float shapeA=clamp((0.5*aa-d)/aa,0.,1.);
+ float maskA=clamp(shapeA+.4*exp(-max(d,0.)/22.)*uAtten,0.,1.);
  o=vec4(mix(bg,col,shapeA),mix(1.,maskA,uBgA));
 }`
 
@@ -104,10 +106,13 @@ export function createMorphRenderer(cv, onError) {
     S: U('uS'),
     K: U('uK'),
     BgA: U('uBgA'),
+    Atten: U('uAtten'),
     B: U('uB'),
     Rad: U('uRad'),
     D: U('uD'),
     P: U('uP'),
+    N: U('uN'),
+    DN: U('uDN'),
   }
 
   let W = 0
@@ -124,13 +129,16 @@ export function createMorphRenderer(cv, onError) {
       cv.height = Math.round(H * dpr)
       gl.viewport(0, 0, cv.width, cv.height)
     },
-    draw({ M, S, K, BgA = 0, B, Rad, D, P }) {
+    draw({ M, S, K, BgA = 0, Atten = 1, N = 8, DN = 6, B, Rad, D, P }) {
       gl.uniform2f(uniforms.R, W, H)
       gl.uniform1f(uniforms.Dpr, dpr)
       gl.uniform1f(uniforms.M, M)
       gl.uniform1f(uniforms.S, S)
       gl.uniform1f(uniforms.K, K)
       gl.uniform1f(uniforms.BgA, BgA)
+      gl.uniform1f(uniforms.Atten, Atten)
+      gl.uniform1i(uniforms.N, N)
+      gl.uniform1i(uniforms.DN, DN)
       gl.uniform4fv(uniforms.B, B)
       gl.uniform1fv(uniforms.Rad, Rad)
       gl.uniform3fv(uniforms.D, D)

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { gsap } from '@/lib/gsap'
 import { navigateTo } from '@/lib/lenis'
+import { scrollState } from '@/lib/scroll-state'
 
 const PRELOADER_KEY = 'portfolio_preloader_done'
 
@@ -9,17 +11,13 @@ function preloaderDone() {
   } catch {
     // Storage unavailable: fall through to the DOM check below.
   }
-  // No preloader in the DOM (skipped / repeat visit / storage broken) also
-  // counts as done — the preloader, when shown, mounts in the same commit
-  // and stays until it marks itself done.
   return !document.querySelector('[aria-label="Building portfolio"]')
 }
 
 /**
- * "Scroll down" cue for the hero. Appears only after the preloader (and the
- * hero name handoff) finishes, fades out after 40 px of scrolling and
- * returns at the top. The chevron loop animates transform/opacity only;
- * reduced motion leaves it static (index.css). Click/Enter scroll to About.
+ * "Scroll down" cue for the hero. Appears only after the preloader finishes,
+ * fades out after 40 px of scrolling and returns at the top. Driven by the
+ * shared GSAP ticker + preloader event (no setInterval or extra scroll listener).
  */
 export default function ScrollCue({ className = '' }) {
   const [ready, setReady] = useState(false)
@@ -30,32 +28,30 @@ export default function ScrollCue({ className = '' }) {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || preloaderDone()) {
       setReady(true)
-    } else {
-      const iv = window.setInterval(() => {
-        if (preloaderDone()) {
-          setReady(true)
-          window.clearInterval(iv)
-        }
-      }, 120)
-      const cap = window.setTimeout(() => {
-        setReady(true)
-        window.clearInterval(iv)
-      }, 6000)
-      return () => {
-        window.clearInterval(iv)
-        window.clearTimeout(cap)
-      }
+      return
+    }
+    const onDone = () => setReady(true)
+    const cap = window.setTimeout(onDone, 6000)
+    window.addEventListener('portfolio:preloader-done', onDone, { once: true })
+    return () => {
+      window.removeEventListener('portfolio:preloader-done', onDone)
+      window.clearTimeout(cap)
     }
   }, [])
 
   useEffect(() => {
-    const onScroll = () => {
-      const past = (window.scrollY || 0) > 40
-      setScrolled((prev) => (prev === past ? prev : past))
+    let last = false
+    const tick = () => {
+      const y = scrollState.limit > 1 ? scrollState.scroll : window.scrollY || 0
+      const past = y > 40
+      if (past !== last) {
+        last = past
+        setScrolled(past)
+      }
     }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    tick()
+    gsap.ticker.add(tick)
+    return () => gsap.ticker.remove(tick)
   }, [])
 
   useEffect(() => {

@@ -1,5 +1,6 @@
 ﻿import { useCallback, useEffect, useState } from 'react'
 import { ScrollTrigger } from '@/lib/gsap'
+import { navigateTo } from '@/lib/lenis'
 import Header from '@/components/shell/Header'
 import Menu from '@/components/shell/Menu'
 import Preloader from '@/components/shell/Preloader'
@@ -74,7 +75,15 @@ export default function App() {
   return (
     <>
       <Preloader />
-      <a className="skip-link" href="#main-content">
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(e) => {
+          e.preventDefault()
+          navigateTo(0, { updateHash: false })
+          document.getElementById('main-content')?.focus({ preventScroll: true })
+        }}
+      >
         Skip to content
       </a>
 
@@ -84,7 +93,7 @@ export default function App() {
       {/* Opaque page layer above the fixed footer; its bottom margin (desktop)
           is the space the footer is uncovered into. See index.css. */}
       <div className="has-footer-reveal relative z-10 bg-bg shadow-[0_-1px_0_0_#2A2A2A]">
-        <main id="main-content" className="relative bg-bg text-fg">
+        <main id="main-content" tabIndex={-1} className="relative bg-bg text-fg outline-none">
           {morphActive ? (
             <CleanMorphStage onFallback={onFallback} />
           ) : (

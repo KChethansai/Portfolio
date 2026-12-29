@@ -232,7 +232,6 @@
 }
 .li {
   display: block;
-  will-change: transform;
 }
 
 /* Growing underline for text links (transform only). */

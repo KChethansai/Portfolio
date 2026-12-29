@@ -8,7 +8,14 @@
 // no component hardcodes its own scroll logic, delays or hash handling.
 import Lenis from 'lenis'
 import { gsap, ScrollTrigger } from './gsap'
-import { setNativeScroll, setScroll } from './scroll-state'
+import {
+  beginTeleport,
+  decaySmoothedVelocity,
+  endTeleport,
+  scrollState,
+  setNativeScroll,
+  setScroll,
+} from './scroll-state'
 import { getMorphEntry } from './morph-registry'
 
 let lenis = null
@@ -45,11 +52,15 @@ function createLenis() {
   })
 
   lenis.on('scroll', (e) => {
+    if (scrollState.teleporting) return
     ScrollTrigger.update()
     setScroll(e.velocity, e.direction, e.animatedScroll ?? e.scroll, e.limit)
   })
 
-  tickerFn = (time) => lenis.raf(time * 1000)
+  tickerFn = (time, deltaMs) => {
+    lenis.raf(time * 1000)
+    if (!scrollState.teleporting) decaySmoothedVelocity(deltaMs)
+  }
   gsap.ticker.add(tickerFn)
   gsap.ticker.lagSmoothing(0)
 
@@ -230,21 +241,26 @@ function defaultDuration(distance) {
 }
 
 /**
- * The one navigation controller. Smooth-scrolling through the real
- * scroll position drives every scroll-linked animation (morph seams,
- * stack, rail); nothing is replayed independently on click.
+ * Centralized navigation controller. Programmatic jumps ("View Selected Work",
+ * Menu links, Header logo, Footer links, hash URLs) teleport instantaneously
+ * with ZERO intermediate SDF morph frames:
+ *   1. Suppresses CleanMorphStage via scrollState.teleporting + teleportGen
+ *   2. Cancels in-flight velocity and snaps Lenis + window + scrollState
+ *   3. Dispatches 'portfolio:teleport' so CleanMorphStage forces rest state
+ *   4. Synchronizes ScrollTrigger immediately at the destination progress
+ *   5. Re-arms on the next settled animation frame (or first user input)
  *
+ * Pass `{ immediate: false }` only if an animated smooth scroll is explicitly needed.
  * @returns Promise<{completed:boolean, cancelled?:boolean, reason?:string}>
  */
 export function navigateTo(target, options = {}) {
   const dest = resolveDestination(target)
   if (!dest) return Promise.resolve({ completed: false, cancelled: true, reason: 'not-found' })
 
-  // Same destination already in flight (e.g. popstate + hashchange for
-  // one traversal, or a double click): join that navigation instead of
-  // cancelling and restarting it.
+  const immediate = options.immediate !== false || prefersReduced()
+
   if (
-    !options.immediate &&
+    !immediate &&
     activeNav &&
     activeNav.promise &&
     Math.abs(dest.y - activeNav.destY) < 2
@@ -252,8 +268,6 @@ export function navigateTo(target, options = {}) {
     return activeNav.promise
   }
 
-  // A new navigation supersedes any in-flight one — never two competing
-  // Lenis scroll operations.
   cancelActiveNav('superseded')
   const token = ++navToken
 
@@ -263,18 +277,42 @@ export function navigateTo(target, options = {}) {
     setHash(dest.id)
   }
 
-  const immediate = options.immediate || prefersReduced()
   const y = dest.y
+  const limit = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
 
   const promise = new Promise((resolve) => {
     if (immediate) {
+      const gen = beginTeleport()
       if (lenis) {
-        // force: jump even while scroll is locked (menu/preloader),
-        // e.g. an initial-load hash landing behind the preloader.
+        // force: jump even while scroll is locked (menu/preloader).
         lenis.scrollTo(y, { immediate: true, force: true })
-      } else {
-        window.scrollTo({ top: y, behavior: 'auto' })
       }
+      window.scrollTo({ top: y, behavior: 'instant' })
+      scrollState.scroll = y
+      scrollState.limit = limit
+      scrollState.progress = limit > 0 ? y / limit : 0
+      window.dispatchEvent(new CustomEvent('portfolio:teleport', { detail: { y, gen } }))
+      ScrollTrigger.update()
+
+      // Release suppression cleanly after one settled paint frame (or on the
+      // very first user-initiated scroll input), keeping zero jump on resume.
+      let released = false
+      const release = () => {
+        if (released) return
+        released = true
+        window.removeEventListener('wheel', release, { capture: true })
+        window.removeEventListener('touchmove', release, { capture: true })
+        window.removeEventListener('keydown', onKeyRelease, { capture: true })
+        endTeleport(gen, y, limit)
+      }
+      const onKeyRelease = (e) => {
+        if (SCROLL_KEYS.has(e.key)) release()
+      }
+      window.addEventListener('wheel', release, { passive: true, capture: true })
+      window.addEventListener('touchmove', release, { passive: true, capture: true })
+      window.addEventListener('keydown', onKeyRelease, { capture: true })
+      requestAnimationFrame(() => requestAnimationFrame(release))
+
       options.onComplete?.()
       resolve({ completed: true })
       return
@@ -307,8 +345,6 @@ export function navigateTo(target, options = {}) {
         },
       })
     } else {
-      // Fallback binary (reduced handled above; transient no-Lenis):
-      // native smooth scroll still drives ScrollTrigger-linked motion.
       window.scrollTo({ top: y, behavior: 'smooth' })
       timer = window.setTimeout(() => {
         options.onComplete?.()
@@ -319,6 +355,8 @@ export function navigateTo(target, options = {}) {
   if (activeNav && activeNav.token === token) activeNav.promise = promise
   return promise
 }
+
+export const scrollToSection = navigateTo
 
 /** Back-to-top / header logo: scroll to 0 and restore the top hash. */
 export function navigateToTop(options = {}) {

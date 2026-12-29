@@ -10,16 +10,15 @@ export default function Menu({ open, onClose }) {
   const reduced = useReducedMotion()
   const closeRef = useRef(onClose)
   closeRef.current = onClose
-  // Nav target chosen in the menu; consumed by the close timeline's
-  // own callback below (never a fixed timeout racing the animation).
-  const pendingNavRef = useRef(null)
+  const didNavigateRef = useRef(false)
+  const wasOpenRef = useRef(false)
 
   // Scroll lock + Escape + focus trap. The overlay is inert when closed.
   useEffect(() => {
     if (!open) return
     stopScroll()
     document.documentElement.classList.add('no-scroll')
-    pendingNavRef.current = null
+    didNavigateRef.current = false
     const panel = panelRef.current
     const focusables = panel?.querySelectorAll('a[href], button:not([disabled])')
     const first = focusables?.[0]
@@ -48,7 +47,6 @@ export default function Menu({ open, onClose }) {
       document.removeEventListener('keydown', onKey)
       document.documentElement.classList.remove('no-scroll')
       startScroll()
-      document.querySelector('[aria-controls="site-menu"]')?.focus()
     }
   }, [open])
 
@@ -59,51 +57,70 @@ export default function Menu({ open, onClose }) {
     const links = panel.querySelectorAll('[data-menu-link]')
     const meta = panel.querySelectorAll('[data-menu-meta]')
 
-    const runPendingNav = () => {
-      const href = pendingNavRef.current
-      pendingNavRef.current = null
-      if (href) navigateTo(href)
+    const restoreFocusIfNeeded = () => {
+      if (wasOpenRef.current && !didNavigateRef.current) {
+        document.querySelector('[aria-controls="site-menu"]')?.focus()
+      }
+      wasOpenRef.current = false
+      didNavigateRef.current = false
     }
 
+    if (open) wasOpenRef.current = true
+
     if (reduced) {
-      gsap.set(root, { clipPath: open ? 'inset(0 0 0% 0)' : 'inset(0 0 100% 0)' })
-      gsap.set([links, meta], { autoAlpha: open ? 1 : 0, y: 0 })
-      if (!open) runPendingNav()
+      gsap.set(root, {
+        clipPath: open ? 'inset(0 0 0% 0)' : 'inset(0 0 100% 0)',
+        pointerEvents: open ? 'auto' : 'none',
+      })
+      gsap.set([links, meta], { autoAlpha: open ? 1 : 0, yPercent: 0, rotate: 0, y: 0 })
+      if (!open) restoreFocusIfNeeded()
       return
     }
 
     let tl = null
     if (open) {
-      tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
+      gsap.killTweensOf([root, links, meta])
+      tl = gsap.timeline({ defaults: { ease: 'expo.out', overwrite: 'auto' } })
       tl.set(root, { pointerEvents: 'auto' })
-      tl.to(root, { clipPath: 'inset(0 0 0% 0)', duration: 0.95 }, 0)
-      tl.fromTo(
+      tl.to(root, { clipPath: 'inset(0 0 0% 0)', duration: 0.9 }, 0)
+      tl.to(
         links,
-        { yPercent: 115, rotate: 4, autoAlpha: 0 },
-        { yPercent: 0, rotate: 0, autoAlpha: 1, duration: 1.05, stagger: 0.045 },
-        0.22,
+        {
+          startAt: { yPercent: 115, rotate: 4, autoAlpha: 0 },
+          yPercent: 0,
+          rotate: 0,
+          autoAlpha: 1,
+          duration: 0.95,
+          stagger: 0.04,
+        },
+        0.18,
       )
-      tl.fromTo(meta, { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.03 }, 0.4)
+      tl.to(
+        meta,
+        { startAt: { y: 18, autoAlpha: 0 }, y: 0, autoAlpha: 1, duration: 0.75, stagger: 0.03 },
+        0.34,
+      )
     } else if (root.style.pointerEvents === 'auto') {
-      tl = gsap.timeline()
-      tl.to(links, { yPercent: -40, autoAlpha: 0, duration: 0.32, stagger: 0.02, ease: 'power2.in' })
-      tl.to(root, { clipPath: 'inset(0 0 100% 0)', duration: 0.85, ease: 'expo.inOut' }, 0.05)
+      gsap.killTweensOf([root, links, meta])
+      tl = gsap.timeline({ defaults: { overwrite: 'auto' } })
+      tl.to(links, { yPercent: -40, autoAlpha: 0, duration: 0.28, stagger: 0.018, ease: 'power2.in' })
+      tl.to(meta, { autoAlpha: 0, duration: 0.18, ease: 'power2.in' }, 0)
+      tl.to(root, { clipPath: 'inset(0 0 100% 0)', duration: 0.65, ease: 'expo.inOut' }, 0.04)
       tl.set(root, { pointerEvents: 'none' })
-      // Start the scroll from the timeline itself, once the links have
-      // cleared and the panel is lifting: scrolling unfolds behind the
-      // closing menu instead of racing it. Scroll was already unlocked
-      // by the lock effect's cleanup when `open` flipped false.
-      tl.call(runPendingNav, null, 0.4)
+      tl.call(restoreFocusIfNeeded)
     } else if (!open) {
-      runPendingNav()
+      restoreFocusIfNeeded()
     }
     return () => {
       tl?.kill()
     }
   }, [open, reduced])
 
+  // Teleport instantaneously while the opaque menu overlay conceals the swap,
+  // then lift the menu cleanly onto the settled destination section.
   const go = (href) => {
-    pendingNavRef.current = href
+    didNavigateRef.current = true
+    navigateTo(href)
     closeRef.current?.()
   }
 
