@@ -59,7 +59,7 @@ export default function Certificates() {
                   <BadgeMark item={item} />
                 </span>
                 <span className="mt-6 flex flex-1 flex-col">
-                  <span className="display text-[clamp(1.1rem,1.35vw,1.4rem)] leading-[1.18]">
+                  <span className="display text-fg text-[clamp(1.1rem,1.35vw,1.4rem)] leading-[1.18]">
                     {item.title}
                   </span>
                   <span className="mt-auto flex items-end justify-between gap-4 pt-6">

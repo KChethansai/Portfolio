@@ -323,7 +323,8 @@ export default function CleanMorphStage({ onFallback }) {
       const flow = (nextEl, offsetH, prevEnd) =>
         seq(topOf(nextEl) - H * offsetH, topOf(nextEl) - H * 0.3, prevEnd)
       const timed = (outBottomDoc, inTopDoc, headingEl, prevEnd) => {
-        const start = outBottomDoc - H * 0.45
+        const entryTop = headingEl ? Math.min(inTopDoc, topOf(headingEl)) : inTopDoc
+        const start = Math.min(outBottomDoc - H * 0.45, entryTop - H)
         const cap = Math.min(headingEl ? topOf(headingEl) - 95 : Infinity, maxScroll)
         const endV = Math.min(inTopDoc - H * 0.3, cap)
         return seq(start, endV, prevEnd, cap)
@@ -332,13 +333,10 @@ export default function CleanMorphStage({ onFallback }) {
       let prevEnd = -1
       const eAbout = seq(H * 0.3, H * 0.8, prevEnd)
       prevEnd = eAbout.end
-      // About->Work (Fix 4): 0.5H travel like Hero->About (top-0.8H to
-      // top-0.3H). Its outgoing box is sticky (no travelling bottom), so
-      // it is timed by the incoming card top; the long static About
-      // plateau was caused by the 360vh track (see track div) and is
-      // shortened with it, keeping total About->Projects travel
-      // (plateau + seam) comparable to Hero->About.
-      const eWork = flow(projectsSec, 0.8, prevEnd)
+      // About->Work: start at top-1.0H so the Projects heading and first
+      // card never enter the viewport before the morph begins; travel
+      // 0.7H to top-0.3H.
+      const eWork = flow(projectsSec, 1.0, prevEnd)
       prevEnd = eWork.end
       // Work->Experience outgoing bottom: the sticky MediCheck card's
       // visual bottom is pinned to the Projects section bottom (= the
@@ -391,7 +389,7 @@ export default function CleanMorphStage({ onFallback }) {
       }
       setMorphEntries({
         about: { ...eAbout, landing: eAbout.end + H * 0.06 },
-        projects: { ...eWork, landing: Math.max(eWork.end + 6, topOf(projectsSec) - 72) },
+        projects: { ...eWork, landing: sectionLanding(projectsSec, eWork, '[data-stack-card]') },
         experience: { ...eExp, landing: sectionLanding(expSec, eExp, '[data-timeline] article') },
         skills: { ...eSkills, landing: sectionLanding(skillsSec, eSkills, '[data-skill-group]') },
         badges: { ...eCerts, landing: sectionLanding(certsSec, eCerts, '[data-cert-tile]') },

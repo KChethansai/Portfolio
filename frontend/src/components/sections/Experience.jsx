@@ -70,7 +70,7 @@ export default function Experience() {
                 <h3
                   id={`${item.id}-role`}
                   data-lines
-                  className="display t-h3 mt-4 max-w-[16ch]"
+                  className="display t-h3 mt-4 max-w-[16ch] text-fg"
                 >
                   <span className="lm">
                     <span data-line-inner className="li">
