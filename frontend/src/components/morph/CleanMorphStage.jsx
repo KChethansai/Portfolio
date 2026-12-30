@@ -228,6 +228,15 @@ export default function CleanMorphStage({ onFallback }) {
       // Precompute each card's transparent-surface list (itself and ancestors
       // with backgrounds; descendants are hidden by direct-child opacity)
       // so seam transitions never read computed styles mid-frame.
+      const footerEl = document.getElementById('contact')
+      const rootEl = document.getElementById('root')
+      const isShellStop = (anc) =>
+        !anc ||
+        anc === mainEl ||
+        anc === footerEl ||
+        anc === rootEl ||
+        anc === document.body ||
+        anc === document.documentElement
       bgMap.clear()
       borderMap.clear()
       COMPONENTS.forEach((c) =>
@@ -235,14 +244,14 @@ export default function CleanMorphStage({ onFallback }) {
           const list = []
           if (hasBg(el)) list.push(el)
           let anc = el.parentElement
-          while (anc && anc !== mainEl && list.length < 60) {
+          while (!isShellStop(anc) && list.length < 60) {
             if (hasBg(anc)) list.push(anc)
             anc = anc.parentElement
           }
           bgMap.set(el, list.length ? list : [el])
           const borders = []
           let banc = el.parentElement
-          while (banc && banc !== mainEl) {
+          while (!isShellStop(banc)) {
             try {
               if (parseFloat(getComputedStyle(banc).borderTopWidth) > 0) borders.push(banc)
             } catch {
